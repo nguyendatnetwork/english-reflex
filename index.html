@@ -2078,6 +2078,7 @@ const hasMic=()=>!!SR&&!inFrame;
 /* Kết quả nhận dạng gần nhất: bản ghi + các phương án + độ tin cậy — dữ liệu để AI đánh giá phát âm */
 let LASTH={text:'',alts:[],conf:0};
 let recActive=null;
+let MREC=null;   /* bộ ghi âm thủ công đang chạy (có nút Bắt đầu / Kết thúc) */
 function listen(opt){
   opt=opt||{};
   return new Promise((res,rej)=>{
@@ -2104,7 +2105,63 @@ function listen(opt){
     if(opt.ms)setTimeout(()=>{try{r.stop();}catch(e){}},opt.ms);
   });
 }
-function stopListen(){if(recActive){try{recActive.stop();}catch(e){}}}
+/* ---------- thu giọng THỦ CÔNG: nhấn Bắt đầu, đọc hết câu, nhấn Kết thúc ----------
+   Khác với listen(): dùng continuous=true và TỰ KHỞI ĐỘNG LẠI khi trình duyệt tự ngắt
+   ở khoảng lặng, nên khoảng dừng hơi giữa câu KHÔNG làm dừng. Chỉ dừng khi gọi endManual()
+   (người dùng nhấn Kết thúc) hoặc hết thời gian tối đa. */
+function listenManual(opt){
+  opt=opt||{};
+  return new Promise((res,rej)=>{
+    if(!SR)return rej({code:'nosr'});
+    let r,stopped=false,done=false,fin='',alts=[],confs=[],maxTimer=null,restarts=0;
+    LASTH={text:'',alts:[],conf:0};
+    const finish=()=>{
+      if(done)return; done=true;
+      MREC=null; recActive=null;
+      if(maxTimer){clearTimeout(maxTimer);maxTimer=null;}
+      const txt=fin.trim();
+      LASTH={text:txt,alts:alts.slice(0,4),conf:confs.length?+(confs.reduce((a,b)=>a+b,0)/confs.length).toFixed(2):0};
+      res(txt);
+    };
+    const fail=code=>{
+      if(done)return; done=true;
+      MREC=null; recActive=null;
+      if(maxTimer){clearTimeout(maxTimer);maxTimer=null;}
+      rej({code:code});
+    };
+    const mk=()=>{
+      r=new SR();
+      r.lang='en-US'; r.interimResults=true; r.continuous=true; r.maxAlternatives=3;
+      r.onresult=e=>{let itm='';
+        for(let i=e.resultIndex;i<e.results.length;i++){const R=e.results[i],t=R[0].transcript;
+          if(R.isFinal){fin+=' '+t;
+            try{
+              if(typeof R[0].confidence==='number'&&R[0].confidence>0)confs.push(R[0].confidence);
+              for(let k=1;k<Math.min(R.length,3);k++){const a=String((R[k]&&R[k].transcript)||'').trim();if(a&&alts.indexOf(a)<0)alts.push(a);}
+            }catch(err){}
+          }else itm+=' '+t;}
+        if(opt.onText)opt.onText((fin+' '+itm).trim());};
+      r.onerror=e=>{const code=e&&e.error;
+        if(code==='not-allowed'||code==='service-not-allowed'){stopped=true;fail(code);}};
+      r.onend=()=>{
+        if(stopped){finish();return;}
+        if(restarts++>400){finish();return;}
+        /* trình duyệt tự ngắt ở khoảng lặng — khởi động lại để tiếp tục nghe */
+        setTimeout(()=>{
+          if(stopped){finish();return;}
+          try{r.start();}catch(e){try{mk();r.start();}catch(e2){finish();}}
+        },120);
+      };
+      recActive=r;
+    };
+    MREC={stop(){ if(stopped)return; stopped=true; try{r.stop();}catch(e){} }};
+    mk();
+    try{r.start();}catch(e){MREC=null;return rej({code:'start'});}
+    maxTimer=setTimeout(()=>{ if(!stopped){stopped=true;try{r.stop();}catch(e){finish();}} },opt.maxMs||180000);
+  });
+}
+function endManual(){ if(MREC)MREC.stop(); }
+function stopListen(){if(MREC){MREC.stop();return;}if(recActive){try{recActive.stop();}catch(e){}}}
 
 /* ---------- chấm điểm ---------- */
 const norm=s=>String(s||'').toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
@@ -2469,11 +2526,27 @@ async function recScore(target,boxId,skill,opts){
       if(opts.after)opts.after(s);});
     return;
   }
+  /* Bước 1: chờ người dùng nhấn "Bắt đầu ghi" — chưa thu ngay */
+  box.innerHTML=`<div class="srbox center">
+    <div class="wave" id="wvr_${boxId}">${'<i></i>'.repeat(18)}</div>
+    <b class="f14">Sẵn sàng ghi âm</b>
+    <div class="f12 muted mt8">Nhấn <b>Bắt đầu ghi</b>, đọc hết cả câu, rồi nhấn <b>Kết thúc</b>. Khoảng lặng giữa câu sẽ không làm dừng.</div>
+    <button class="btn rec lg mt12" id="recStart_${boxId}">🔴 Bắt đầu ghi</button></div>`;
+  const _sb=$('#recStart_'+boxId);
+  if(_sb)_sb.onclick=()=>recRun(target,boxId,skill,opts);
+}
+/* Bước 2: ghi âm thủ công — hiện nút Kết thúc, chỉ dừng khi người dùng nhấn, rồi mới chấm */
+async function recRun(target,boxId,skill,opts){
+  opts=opts||{};
+  const box=$('#'+boxId); if(!box)return;
   box.innerHTML=`<div class="srbox center"><div class="wave on">${'<i></i>'.repeat(18)}</div>
-    <b>Đang nghe… hãy nói</b><div class="f12 muted mt8">Im lặng một giây là hệ thống tự dừng</div>
-    <button class="btn sm mt12" onclick="stopListen()">Dừng</button></div>`;
+    <b id="recLive_${boxId}">Đang ghi… hãy đọc cả câu</b>
+    <div class="f12 muted mt8">Đọc xong toàn bộ câu rồi nhấn Kết thúc — đây mới tính là một câu.</div>
+    <button class="btn ok lg mt12" id="recEnd_${boxId}">⏹ Kết thúc &amp; chấm</button></div>`;
+  const _eb=$('#recEnd_'+boxId);
+  if(_eb)_eb.onclick=()=>{_eb.disabled=true;_eb.textContent='Đang chấm…';endManual();};
   try{
-    const heard=await listen({ms:opts.ms||13000});
+    const heard=await listenManual({onText:t=>{const l=$('#recLive_'+boxId);if(l)l.textContent=t||'Đang ghi… hãy đọc cả câu';}});
     if(!norm(heard)){
       box.innerHTML=`<div class="srbox"><b style="color:var(--warn)">Chưa nghe được tiếng nói.</b>
         <div class="f13 muted mt8">Hãy nói to hơn và gần micro hơn.</div>
@@ -3142,13 +3215,25 @@ function fcTurn(){
       <button class="btn pri" onclick="fcSend($('#fcIn').value)">Gửi ▶</button></div>
     <div id="fcRes"></div></div>`;
 }
-async function fcRec(){
+function fcRec(){
   if(!hasMic()){toast('Không dùng được micro — hãy gõ câu trả lời','bad');return;}
   const box=$('#fcRes');
-  box.innerHTML=`<div class="srbox center"><div class="wave on">${'<i></i>'.repeat(18)}</div><b>Đang nghe…</b>
-    <button class="btn sm mt12" onclick="stopListen()">Dừng</button></div>`;
+  box.innerHTML=`<div class="srbox center">
+    <div class="wave" id="fcWv">${'<i></i>'.repeat(18)}</div>
+    <b class="f14">Sẵn sàng ghi âm</b>
+    <div class="f12 muted mt8">Nhấn <b>Bắt đầu ghi</b>, nói hết câu rồi nhấn <b>Kết thúc</b>.</div>
+    <button class="btn rec lg mt12" id="fcStart">🔴 Bắt đầu ghi</button></div>`;
+  const sb=$('#fcStart'); if(sb)sb.onclick=fcRecGo;
+}
+async function fcRecGo(){
+  const box=$('#fcRes');
+  box.innerHTML=`<div class="srbox center"><div class="wave on">${'<i></i>'.repeat(18)}</div>
+    <b id="fcLive">Đang ghi… hãy nói hết câu</b>
+    <div class="f12 muted mt8">Nói xong nhấn Kết thúc.</div>
+    <button class="btn ok lg mt12" id="fcEnd">⏹ Kết thúc</button></div>`;
+  const eb=$('#fcEnd'); if(eb)eb.onclick=()=>{eb.disabled=true;eb.textContent='Đang gửi…';endManual();};
   try{
-    const heard=await listen({ms:15000,onText:t=>{const e=$('#fcRes');if(e)e.querySelector('b').textContent=t||'Đang nghe…';}});
+    const heard=await listenManual({onText:t=>{const e=$('#fcLive');if(e)e.textContent=t||'Đang ghi… hãy nói hết câu';}});
     if(!norm(heard)){box.innerHTML='<div class="srbox"><b style="color:var(--warn)">Chưa nghe được — hãy thử lại hoặc gõ câu.</b></div>';return;}
     box.innerHTML='';
     fcSend(heard,true,{spoken:true,text:LASTH.text||heard,alts:(LASTH.alts||[]).slice(0,4)});
