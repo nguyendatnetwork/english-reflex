@@ -136,6 +136,10 @@ input:focus,textarea:focus{outline:3px solid var(--sky)}
 #selpop{position:absolute;z-index:65;display:none}
 .confetti{position:fixed;top:-20px;width:12px;height:16px;z-index:55;border:2px solid var(--ink);border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+select.sel{font-family:inherit;font-size:.95rem;border:2.5px solid var(--ink);border-radius:12px;padding:6px 8px;width:100%;background:#fff;color:var(--ink);margin-top:4px}
+.vlist{max-height:270px;overflow:auto;border:2.5px solid var(--ink);border-radius:14px;padding:6px;background:#fff}
+.vrow{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:10px;flex-wrap:wrap}
+.vrow.on{background:#FFF1C9}.vrow .sp{flex:1}.vname{font-weight:700}
 input[type=range]{width:100%;accent-color:var(--coral)}
 @media (max-width:640px){.grid2{grid-template-columns:1fr}.hero{flex-direction:column;text-align:center}.bubble{max-width:97%}h1{font-size:1.5rem}.bar{grid-template-columns:100px 1fr 40px}}
 </style>
@@ -246,23 +250,48 @@ Principles:
 - Spoken communication is the priority (~70% of practice); listening, reading and writing are kept short.
 - Evaluate honestly and specifically: give scores when asked, correct every important mistake, and always show the better version.
 - Every explanation is in Vietnamese, SHORT and clear (xưng "mình", gọi "bạn"). When you explain an English sentence or a correction, always state its sentence structure in one short line, e.g. "S + would like + to V", "Could you + V + ...?", "S + have been + V-ing + for/since ...".
-- English must be natural, modern, practical American English — what people really say at work and while travelling.
+- English must be natural, modern, practical ${isUK() ? 'British English (UK spelling and vocabulary)' : 'American English'} — what people really say at work and while travelling.
 - His speech reaches you as browser speech-recognition text (you cannot hear audio). Ignore punctuation/capitalisation; judge pronunciation from recognizer evidence.
 - Adapt difficulty to the private profile below (aim slightly above his level) and recycle his weak points.
 PRIVATE PROFILE: ${JSON.stringify({level:profile.level, skills:profile.skills, summary:profile.summary_en, weaknesses:profile.weaknesses, recurring_errors:profile.recurring_errors, pronunciation_issues:profile.pronunciation_issues, next_focus:profile.next_focus_en, sessions_done:profile.sessionsCount, recently_learned:profile.phrases.slice(-25)})}`;
 }
 
 /* ---------- Text-to-speech ---------- */
-let voices = [];
-function loadVoices(){ try{ voices = speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)); }catch(e){ voices = []; } }
+let voices = [], onVoices = null;
+function loadVoices(){
+  try{ voices = speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)); }catch(e){ voices = []; }
+  voices.sort((a, b)=>voiceInfo(b).q - voiceInfo(a).q || a.name.localeCompare(b.name));
+  onVoices && onVoices();
+}
 if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = loadVoices;
+const FEMALE = /^(aria|jenny|ana\b|michelle|emma|ava|sonia|libby|maisie|bella|hollie|abbie|natasha|clara|molly|emily|nancy|sara|jane|amber|ashley|cora|elizabeth|monica|samantha|kate|serena|karen|moira|tessa|veena|fiona|victoria|allison|susan|zira|hazel|heera|female|neerja|aoife|luna|leah|imani|ezinne|rosa|joanna|salli|kimberly|ivy|kendra|olivia|amy|ruth)$/i;
+const MALE = /^(guy|christopher|eric|roger|steffan|andrew|brian|davis|tony|jason|ryan|thomas|alfie|elliot|ethan|noah|oliver|william|liam|daniel|alex|arthur|aaron|fred|ralph|tom|david|mark|george|james|male|prabhat|connor|duncan|ken|mitchell|abeo|wayne|matthew|justin|joey|kevin|stephen)$/i;
+function voiceInfo(v){
+  const lang = v.lang.replace('_','-');
+  const accent = /en-US/i.test(lang) ? 'US' : /en-GB/i.test(lang) ? 'UK' : 'OTHER';
+  const nm = v.name.replace(/^Microsoft\s+/,'').replace(/\s+-\s+English.*$/,'').replace(/\s*\(Natural\)/,'').replace(/\s+Online/,'').trim();
+  const g = (v.name.match(/Female/i) ? 'F' : v.name.match(/\bMale\b/i) ? 'M' : FEMALE.test(nm.split(/\s/)[0]) ? 'F' : MALE.test(nm.split(/\s/)[0]) ? 'M' : '');
+  const natural = /Natural|Neural|Online|Premium|Enhanced|Google/i.test(v.name);
+  const region = {'en-US':'Mỹ','en-GB':'Anh','en-AU':'Úc','en-CA':'Canada','en-IE':'Ireland','en-NZ':'New Zealand','en-IN':'Ấn Độ','en-ZA':'Nam Phi','en-SG':'Singapore','en-PH':'Philippines'}[lang] || lang;
+  return {accent, nm, g, natural, region, q:(natural ? 10 : 0) + (/Natural/i.test(v.name) ? 5 : 0) + (accent === 'US' ? 2 : accent === 'UK' ? 1 : 0)};
+}
 function pickVoice(){
+  if(settings.voice){ const v = voices.find(v=>v.name === settings.voice); if(v) return v; }
   for(const r of [/Natural/i, /Google US English/i, /Aria|Jenny|Guy|Ava|Andrew|Emma/i, /Samantha/i]){
     const v = voices.find(v=>r.test(v.name) && /en[-_]US/i.test(v.lang)); if(v) return v;
   }
   return voices.find(v=>/en[-_]US/i.test(v.lang)) || voices[0] || null;
 }
-function pickVoice2(a){ const c = voices.filter(v=>v !== a && /en[-_](US|GB|AU|CA)/i.test(v.lang)); return c.find(v=>/Natural/i.test(v.name)) || c.find(v=>/Google/i.test(v.name)) || c[0] || a; }
+function pickVoice2(a){
+  if(settings.voice2){ const v = voices.find(v=>v.name === settings.voice2); if(v && v !== a) return v; }
+  const ia = a ? voiceInfo(a) : {accent:'US', g:''};
+  const c = voices.filter(v=>v !== a && /en[-_](US|GB|AU|CA|IE)/i.test(v.lang));
+  return c.find(v=>{ const i = voiceInfo(v); return i.accent === ia.accent && i.natural && i.g && i.g !== ia.g; })
+      || c.find(v=>{ const i = voiceInfo(v); return i.accent === ia.accent && i.natural; })
+      || c.find(v=>voiceInfo(v).natural) || c[0] || a;
+}
+const isUK = ()=>{ const v = pickVoice(); return !!(v && /en[-_]GB/i.test(v.lang)); };
+const recogLang = ()=>isUK() ? 'en-GB' : 'en-US';
 let ttsToken = 0;
 function stopSpeak(){ ttsToken++; try{ speechSynthesis.cancel(); }catch(e){} }
 function speakOne(text, {voice}={}){
@@ -307,7 +336,7 @@ class SpeechCapture{
   }
   _startRec(){
     let r; try{ r = new this.SR(); }catch(e){ this.cb.onError('Không khởi động được nhận dạng giọng nói.'); return; }
-    r.lang = 'en-US'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3;
+    r.lang = recogLang(); r.continuous = true; r.interimResults = true; r.maxAlternatives = 3;
     r.onstart = ()=>{ this.running = true; };
     r.onresult = e=>{
       let inter = '';
@@ -881,6 +910,39 @@ function viewDone(m){
 }
 
 /* ---------- settings: API key + tốc độ giọng đọc ---------- */
+const SAMPLE = "Hi Dat! I'm your English coach. Could you tell me a little bit about your job?";
+function voicePicker(){
+  const wrap = el('div',{});
+  let tab = pickVoice() ? voiceInfo(pickVoice()).accent : 'US';
+  const draw = ()=>{
+    wrap.innerHTML = '';
+    wrap.append(el('div',{class:'row', style:{margin:'4px 0 8px'}}, [['US','🇺🇸 Giọng Mỹ'],['UK','🇬🇧 Giọng Anh'],['OTHER','🌏 Úc, Canada…']].map(([k, t])=>
+      el('button',{class:'btn sm' + (tab === k ? ' sun' : ''), onclick:()=>{ tab = k; draw(); }}, t + ' (' + voices.filter(v=>voiceInfo(v).accent === k).length + ')'))));
+    const cur = pickVoice(), list = voices.filter(v=>voiceInfo(v).accent === tab);
+    const box = el('div',{class:'vlist'});
+    if(!list.length) box.append(el('p',{class:'small muted', style:{margin:'6px'}}, 'Trình duyệt này chưa có giọng thuộc nhóm này.'));
+    list.forEach(v=>{
+      const i = voiceInfo(v), on = !!cur && cur.name === v.name;
+      box.append(el('div',{class:'vrow' + (on ? ' on' : '')},
+        el('span',{class:'vname'}, (i.g === 'F' ? '👩 ' : i.g === 'M' ? '👨 ' : '🗣️ ') + i.nm),
+        el('span',{class:'tag' + (i.natural ? ' mint' : '')}, i.natural ? '⭐ Tự nhiên' : 'Cơ bản'),
+        i.accent === 'OTHER' ? el('span',{class:'small muted'}, i.region) : null,
+        el('span',{class:'sp'}),
+        el('button',{class:'ib', title:'Nghe thử', onclick:()=>speak(SAMPLE, {voice:v})}, '▶'),
+        el('button',{class:'btn sm' + (on ? ' primary' : ''), onclick:()=>{ settings.voice = v.name; if(settings.voice2 === v.name) settings.voice2 = ''; saveSettings(); draw(); speak(SAMPLE, {voice:v}); }}, on ? '✓ Đang dùng' : 'Chọn')));
+    });
+    wrap.append(box);
+    const sel = el('select',{class:'sel'}, el('option',{value:''}, 'Tự chọn (khác giọng chính)'),
+      voices.filter(v=>v !== cur).map(v=>{ const i = voiceInfo(v); return el('option',{value:v.name, selected:settings.voice2 === v.name}, i.nm + ' — ' + i.region + (i.natural ? ' ⭐' : '')); }));
+    sel.onchange = ()=>{ settings.voice2 = sel.value; saveSettings(); speak('Sure, let me check that for you.', {voice:pickVoice2(pickVoice())}); };
+    wrap.append(el('div',{style:{marginTop:'10px'}}, el('div',{class:'small', style:{fontWeight:800}}, '🎭 Giọng nhân vật thứ 2 (bài nghe hội thoại)'), sel));
+    if(!voices.some(v=>/Natural/i.test(v.name))) wrap.append(el('div',{class:'note'}, '💡 Mở trang bằng Microsoft Edge để có thêm hơn 20 giọng Mỹ/Anh rất tự nhiên (Aria, Jenny, Guy, Andrew, Ava, Sonia, Ryan, Libby…), miễn phí.'));
+    wrap.append(el('p',{class:'small muted'}, 'Chọn giọng 🇬🇧 Anh thì micro nhận dạng theo giọng Anh-Anh và các bài học mới dùng tiếng Anh-Anh.'));
+  };
+  if(!voices.length) loadVoices();
+  draw(); onVoices = draw;
+  return wrap;
+}
 function openSettings(){
   const key = el('input',{type:'password', value:settings.apiKey, placeholder:'Dán Claude API key (sk-ant-…)'});
   const rate = el('input',{type:'range', min:0.5, max:1.4, step:0.05, value:settings.rate});
@@ -892,7 +954,9 @@ function openSettings(){
     el('p',{class:'small muted'}, 'Model: Claude Haiku 5.5 · key chỉ lưu trong trình duyệt này.'),
     el('h3',{}, '🔊 Tốc độ giọng đọc: ', lbl),
     el('div',{class:'row', style:{flexWrap:'nowrap'}}, el('span',{class:'small', style:{whiteSpace:'nowrap'}}, '🐢 Chậm'), rate, el('span',{class:'small', style:{whiteSpace:'nowrap'}}, '🐇 Nhanh')),
-    el('button',{class:'btn sm', style:{marginTop:'6px'}, onclick:()=>speak("Hi Dat! Could you tell me a little bit about your job?")}, '▶ Nghe thử'),
+    el('button',{class:'btn sm', style:{marginTop:'6px'}, onclick:()=>speak(SAMPLE)}, '▶ Nghe thử tốc độ'),
+    el('h3',{}, '🗣️ Giọng đọc người bản xứ'),
+    voicePicker(),
     el('div',{class:'row', style:{marginTop:'16px', justifyContent:'space-between'}},
       el('button',{class:'btn primary', onclick:async e=>{
         settings.apiKey = key.value.trim(); saveSettings();
