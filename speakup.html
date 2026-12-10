@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speak Up! – Lộ trình tiếng Anh giao tiếp cùng AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2B2D42;--bg:#FFF4E0;--paper:#fff;--muted:#6B6F86;--coral:#FF7A59;--sky:#4CC9F0;--sun:#FFD166;--mint:#06D6A0;--grape:#9B5DE5;--pink:#FF8FAB;--vi:#5B4BD1;--r:20px;--sh:4px 4px 0 var(--ink)}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:var(--bg);background-image:radial-gradient(#F1D39C 1.3px,transparent 1.3px);background-size:22px 22px;min-height:100vh;font-size:16px;line-height:1.5}
+h1,h2,h3,.brand,.btn,.tag,.num{font-family:'Baloo 2','Nunito',sans-serif}
+h1{font-size:1.8rem;margin:.1em 0;line-height:1.15}
+h2{font-size:1.4rem;margin:.1em 0 .4em;line-height:1.2}
+h3{font-size:1.1rem;margin:.7em 0 .3em}
+p{margin:.35em 0}
+button{font-family:inherit}
+.topbar{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:3px solid var(--ink);display:flex;align-items:center;gap:10px;padding:6px 14px}
+.brand{font-weight:800;font-size:1.45rem;display:flex;align-items:center;gap:6px;cursor:pointer}
+.brand b{color:var(--coral)}
+.logo{width:44px;height:38px;display:inline-block}.logo svg{width:100%;height:100%}
+.topbar .sp{flex:1}
+main{max-width:900px;margin:0 auto;padding:18px 14px 80px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin-bottom:18px}
+.card.sun{background:#FFF6D8}.card.sky{background:#E9F9FF}.card.mint{background:#E4FBF3}.card.pink{background:#FFEFF4}
+.btn{border:3px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);background:var(--paper);padding:8px 16px;font-weight:700;font-size:1.02rem;cursor:pointer;transition:transform .08s,box-shadow .08s;color:var(--ink);display:inline-flex;align-items:center;gap:6px;line-height:1.2}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:3px 3px 0 var(--ink)}
+.btn.primary{background:var(--coral);color:#fff}.btn.sky{background:var(--sky)}.btn.mint{background:var(--mint)}.btn.sun{background:var(--sun)}
+.btn.big{font-size:1.2rem;padding:12px 22px}
+.btn.sm{padding:3px 10px;font-size:.88rem;border-width:2px;box-shadow:2px 2px 0 var(--ink);border-radius:10px}
+.ib{border:2px solid var(--ink);background:var(--paper);border-radius:10px;width:32px;height:30px;cursor:pointer;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;box-shadow:2px 2px 0 var(--ink);margin-left:6px;vertical-align:middle;padding:0}
+.ib:hover{background:#FFF1C9}.ib:active{transform:translate(2px,2px);box-shadow:none}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
+.muted{color:var(--muted)}.small{font-size:.9rem}.center{text-align:center}.hidden{display:none!important}
+.tag{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:0 10px;font-size:.88rem;font-weight:700;background:var(--sun)}
+.tag.sky{background:var(--sky)}.tag.mint{background:var(--mint)}
+.en{font-weight:700}.en.big{font-size:1.22rem}
+.line{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.vi{color:var(--vi);font-size:.95rem;margin-top:2px}
+.st{display:inline-block;background:#F3EBFF;border:2px solid var(--grape);border-radius:10px;padding:1px 8px;font-size:.9rem;margin-top:5px;font-weight:700;color:#5A2CA0}
+.note{background:#FFF8D6;border:2px dashed #D9B44A;border-radius:12px;padding:6px 10px;margin-top:6px;font-size:.95rem}
+.item{border:2.5px solid var(--ink);border-radius:16px;padding:12px 14px;margin:12px 0;background:#FFFDF7}
+.ex{margin-top:8px;padding-left:12px;border-left:4px solid var(--sky)}
+.formula{font-family:'Baloo 2',monospace;font-size:1.25rem;background:var(--ink);color:var(--sun);border-radius:14px;padding:8px 16px;margin:8px 0;display:inline-block;box-shadow:3px 3px 0 var(--coral)}
+ul.clean{margin:.3em 0;padding-left:1.2em}
+/* mascot */
+.mascot{width:110px;margin:0 auto}.mascot svg{width:100%;height:auto;display:block}
+.hero{display:flex;gap:18px;align-items:center;background:linear-gradient(135deg,#FFF6D8,#FFE3EC)}
+.hero .mascot{width:130px;flex:0 0 130px;animation:float 3s ease-in-out infinite;margin:0}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+/* bars */
+.bar{display:grid;grid-template-columns:118px 1fr 46px;align-items:center;gap:8px;margin:6px 0;font-weight:700}
+.bar.sm{grid-template-columns:92px 1fr 40px;font-size:.88rem;margin:3px 0}
+.track{height:18px;border:2.5px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden}
+.bar.sm .track{height:13px;border-width:2px}
+.fill{height:100%;border-right:2.5px solid var(--ink);transition:width .6s}
+.val{text-align:right;font-family:'Baloo 2','Nunito',sans-serif}
+/* roadmap */
+.phase{border:2.5px solid var(--ink);border-radius:16px;padding:10px 14px;margin:12px 0;background:#fff}
+.phase.future{opacity:.55}
+.phase-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.rm{list-style:none;padding:0;margin:6px 0 0}
+.rm li{display:flex;align-items:center;gap:10px;padding:5px 0;position:relative}
+.rm li:not(:last-child)::after{content:'';position:absolute;left:14px;top:35px;width:3px;height:10px;background:var(--ink);opacity:.35}
+.dot{width:30px;height:30px;border:2.5px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;background:#fff;flex:0 0 30px;font-size:.85rem}
+.rm li.done .dot{background:var(--mint)}
+.rm li.cur .dot{background:var(--coral);color:#fff;animation:pulse 1.4s infinite}
+.rm li.cur .t{font-weight:800}
+.rm li.future .t{color:var(--muted)}
+/* lesson progress */
+.prog{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+.pdot{width:38px;height:38px;border:2.5px solid var(--ink);border-radius:12px;display:flex;align-items:center;justify-content:center;background:#fff;cursor:pointer;font-size:1.1rem}
+.pdot.done{background:#C9F7E7}.pdot.cur{background:var(--sun);box-shadow:2px 2px 0 var(--ink);transform:translateY(-2px)}
+.act-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.act-icon{font-size:1.8rem;width:52px;height:52px;border:3px solid var(--ink);border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--sun);box-shadow:3px 3px 0 var(--ink);flex:0 0 52px}
+.lesson-nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+/* mic */
+.mic{border:3px solid var(--ink);border-radius:18px;padding:12px;margin-top:10px;background:#F2FFFA}
+.mic.compact{padding:8px;border-width:2px}
+.mic.on{background:#FFF0F3}
+.mic-btn{background:var(--mint);font-size:1.08rem;padding:10px 20px}
+.mic.compact .mic-btn{font-size:.95rem;padding:5px 12px;border-width:2px;box-shadow:2px 2px 0 var(--ink)}
+.mic-btn.rec{background:#FF4D6D;color:#fff;animation:pulse 1.3s infinite}
+@keyframes pulse{0%{box-shadow:3px 3px 0 var(--ink),0 0 0 0 rgba(255,77,109,.55)}70%{box-shadow:3px 3px 0 var(--ink),0 0 0 14px rgba(255,77,109,0)}100%{box-shadow:3px 3px 0 var(--ink),0 0 0 0 rgba(255,77,109,0)}}
+.meter{display:inline-flex;gap:3px;align-items:flex-end;height:28px;min-width:70px}
+.meter i{width:5px;background:var(--ink);border-radius:3px;height:4px;transition:height .07s}
+.mic.on .meter i{background:#FF4D6D}
+.timer{font-family:'Baloo 2','Nunito',sans-serif;font-weight:700;min-width:38px}
+.live{min-height:42px;border:2px dashed var(--ink);border-radius:14px;padding:7px 12px;background:#fff;font-size:1.05rem;margin-top:8px}
+.live .ph{color:var(--muted);font-size:.95rem}
+.interim{color:#9aa0b8}
+input[type=text],input[type=password],textarea{font-family:inherit;font-size:1rem;border:2.5px solid var(--ink);border-radius:12px;padding:8px 10px;width:100%;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:3px solid var(--sky)}
+/* evaluation */
+.eval{background:#FFFCEB;border:2.5px solid var(--ink);border-radius:14px;padding:10px 12px;margin-top:10px}
+.eval .verdict{font-weight:700;margin:4px 0}
+.fix{margin:6px 0;font-size:.97rem}
+.w{padding:1px 5px;border-radius:6px}
+.w.bad{background:#FFD3B6;border-bottom:3px solid var(--coral)}
+.w.good{background:#C9F7E7;font-weight:700}
+.cmp{margin-top:6px;line-height:1.9}
+.cmp .w{margin-right:2px}
+.pw{display:inline-block;border:2px solid var(--ink);border-radius:10px;padding:2px 8px;margin:3px 4px 0 0;background:#fff;font-size:.92rem}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:10px;margin:12px 0;max-height:64vh;overflow-y:auto;padding:4px 6px 4px 2px}
+.bubble{max-width:88%;border:2.5px solid var(--ink);border-radius:18px;padding:9px 13px;box-shadow:3px 3px 0 var(--ink)}
+.bubble.ai{background:#E6F7FF;border-bottom-left-radius:4px;align-self:flex-start}
+.bubble.me{background:#FFF0E8;border-bottom-right-radius:4px;align-self:flex-end}
+.who{font-size:.8rem;font-weight:800;color:var(--muted);margin-bottom:2px}
+.typing span{display:inline-block;width:8px;height:8px;margin:0 2px;background:var(--ink);border-radius:50%;animation:bob 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+/* mcq */
+.q{border:2.5px solid var(--ink);border-radius:16px;padding:10px 12px;margin:10px 0;background:#fff}
+.opts{display:grid;gap:6px;margin-top:6px}
+.opt{text-align:left;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:7px 10px;cursor:pointer;font-size:1rem;color:var(--ink)}
+.opt:hover{background:#FFF7DC}.opt.right{background:#C9F7E7;font-weight:700}.opt.wrong{background:#FFD3B6}.opt:disabled{cursor:default}
+.dl{padding:5px 10px;border-radius:12px;cursor:pointer;border:2px solid transparent}
+.dl:hover{border-color:var(--ink);background:#fff}.dl.playing{background:var(--sun);border-color:var(--ink)}
+.spk{font-weight:800;color:var(--coral)}
+/* overlay, toast, modal */
+.overlay{position:fixed;inset:0;background:rgba(255,244,224,.94);z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
+.overlay .mascot{width:150px;animation:hop .9s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-20px)}}
+#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(92vw,560px)}
+.toast{background:var(--ink);color:#fff;border-radius:14px;padding:10px 14px;font-weight:700;box-shadow:3px 3px 0 var(--coral)}
+.toast.err{background:#C9184A}.toast.ok{background:#0A7B5A}
+.modal-bg{position:fixed;inset:0;background:rgba(43,45,66,.45);z-index:70;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);max-width:600px;width:100%;max-height:88vh;overflow:auto;padding:18px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+#selpop{position:absolute;z-index:65;display:none}
+.confetti{position:fixed;top:-20px;width:12px;height:16px;z-index:55;border:2px solid var(--ink);border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+input[type=range]{width:100%;accent-color:var(--coral)}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}.hero{flex-direction:column;text-align:center}.bubble{max-width:97%}h1{font-size:1.5rem}.bar{grid-template-columns:100px 1fr 40px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand" onclick="go('home')"><span class="logo" id="logo"></span>Speak<b>Up!</b></div>
+  <span class="sp"></span>
+  <button class="btn sm" id="setBtn" title="Cài đặt">⚙️ Cài đặt</button>
+</header>
+<main id="main"></main>
+<button id="selpop" class="btn sm sun">🔍 Giải thích</button>
+<div id="toasts"></div>
+
+<script>
+/* =====================================================
+   Speak Up! — lộ trình tiếng Anh giao tiếp, AI: Claude Haiku
+   Dữ liệu và API key lưu trong trình duyệt (localStorage).
+   ===================================================== */
+const MODEL = 'claude-haiku-5-5';
+const MINUTES = 45;
+
+/* ---------- storage ---------- */
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let settings = Object.assign({apiKey:'', rate:0.95}, LS.get('su2_settings', {}));
+const DEFAULT_PROFILE = {level:'', skills:{}, summary_en:'', strengths:[], weaknesses:[], recurring_errors:[], pronunciation_issues:[],
+  next_focus_en:'', next_focus_vi:'', last_message_vi:'', sessionsCount:0, roadmap:null, roadmapPos:0, phrases:[], streak:{count:0, last:null}};
+let profile = Object.assign({}, DEFAULT_PROFILE, LS.get('su2_profile', {}));
+let session = LS.get('su2_session', null);
+const saveSettings = ()=>LS.set('su2_settings', settings);
+const saveProfile = ()=>LS.set('su2_profile', profile);
+const saveSession = ()=>LS.set('su2_session', session);
+
+/* ---------- DOM helpers ---------- */
+(()=>{ const ap = Element.prototype.append; Element.prototype.append = function(...k){ return ap.apply(this, k.flat(Infinity).filter(x=>x != null && x !== false)); }; })();
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function el(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for(const [k, v] of Object.entries(attrs || {})){
+    if(v == null || v === false) continue;
+    if(k === 'class') e.className = v;
+    else if(k === 'html') e.innerHTML = v;
+    else if(k === 'value') e.value = v;
+    else if(k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else if(k === 'style' && typeof v === 'object') Object.assign(e.style, v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  e.append(...kids);
+  return e;
+}
+const arr = v=>Array.isArray(v) ? v : [];
+const trunc = (s, n)=>{ s = String(s || ''); return s.length > n ? s.slice(0, n) + '…' : s; };
+const paras = t=>String(t || '').split(/\n+/).filter(x=>x.trim()).map(x=>el('p',{}, x));
+function toast(msg, kind=''){ const t = el('div',{class:'toast ' + kind}, msg); $('#toasts').append(t); setTimeout(()=>t.remove(), kind === 'err' ? 6500 : 3000); }
+function todayStr(d=new Date()){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+
+/* ---------- mascot ---------- */
+function mascotSVG(mood='happy'){
+  const mouth = mood === 'think' ? '<path d="M58 75 Q64 72 70 75" fill="none" stroke="#2B2D42" stroke-width="3.5" stroke-linecap="round"/>'
+    : mood === 'wow' ? '<ellipse cx="64" cy="75" rx="5" ry="6" fill="#2B2D42"/>'
+    : '<path d="M55 72 Q64 82 73 72" fill="#FF7A59" stroke="#2B2D42" stroke-width="3.5" stroke-linejoin="round"/>';
+  return `<svg viewBox="0 0 128 104" xmlns="http://www.w3.org/2000/svg"><path d="M28 90 C8 90 6 62 26 60 C22 36 50 24 62 40 C70 20 102 24 100 50 C120 50 120 90 100 90 Z" fill="#fff" stroke="#2B2D42" stroke-width="4" stroke-linejoin="round"/><path d="M24 64 C20 22 104 16 104 58" fill="none" stroke="#2B2D42" stroke-width="5" stroke-linecap="round"/><rect x="14" y="58" width="15" height="22" rx="6" fill="#FF7A59" stroke="#2B2D42" stroke-width="3.5"/><rect x="98" y="52" width="15" height="22" rx="6" fill="#FF7A59" stroke="#2B2D42" stroke-width="3.5"/><path d="M22 79 Q28 96 46 92" fill="none" stroke="#2B2D42" stroke-width="3.5" stroke-linecap="round"/><circle cx="48" cy="91" r="5" fill="#FFD166" stroke="#2B2D42" stroke-width="3"/><ellipse cx="51" cy="60" rx="5.5" ry="7" fill="#2B2D42"/><ellipse cx="77" cy="60" rx="5.5" ry="7" fill="#2B2D42"/><circle cx="53" cy="57" r="2" fill="#fff"/><circle cx="79" cy="57" r="2" fill="#fff"/><ellipse cx="41" cy="72" rx="6" ry="3.5" fill="#FF8FAB" opacity=".8"/><ellipse cx="87" cy="72" rx="6" ry="3.5" fill="#FF8FAB" opacity=".8"/>${mouth}</svg>`;
+}
+const mascot = mood=>el('div',{class:'mascot', html:mascotSVG(mood)});
+
+/* ---------- Claude API ---------- */
+async function claude({system, messages, maxTokens=1500}){
+  if(!settings.apiKey) throw new Error('Chưa có API key. Bấm ⚙️ Cài đặt để dán key.');
+  let res;
+  try{
+    res = await fetch('https://api.anthropic.com/v1/messages', {method:'POST',
+      headers:{'content-type':'application/json','x-api-key':settings.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:MODEL, max_tokens:maxTokens, system, messages})});
+  }catch(e){ throw new Error('Không kết nối được tới Claude API (kiểm tra internet / tường lửa chặn api.anthropic.com).'); }
+  if(!res.ok){
+    let msg = await res.text(); try{ msg = JSON.parse(msg).error.message; }catch(e){}
+    if(res.status === 401) msg = 'API key không hợp lệ. ' + msg;
+    if(res.status === 429) msg = 'Gọi quá nhanh hoặc hết hạn mức, đợi một chút rồi thử lại. ' + msg;
+    if(res.status === 529) msg = 'Claude đang quá tải, thử lại sau vài giây. ' + msg;
+    throw new Error('Claude API ' + res.status + ': ' + msg);
+  }
+  const data = await res.json();
+  return (data.content || []).filter(b=>b.type === 'text').map(b=>b.text).join('');
+}
+function parseJSON(t){
+  t = String(t).trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');
+  const s = t.indexOf('{'), e = t.lastIndexOf('}');
+  if(s < 0 || e < 0) throw new Error('no json');
+  return JSON.parse(t.slice(s, e + 1));
+}
+async function claudeJSON(opts){
+  const system = opts.system + '\n\nOUTPUT FORMAT: respond with exactly ONE valid JSON object and nothing else — no markdown fences, no text before or after.';
+  let txt = await claude({...opts, system});
+  try{ return parseJSON(txt); }
+  catch(e){
+    txt = await claude({...opts, system, messages:[...opts.messages, {role:'assistant', content:txt}, {role:'user', content:'That was not valid JSON. Return the same content again as ONE valid JSON object only.'}]});
+    return parseJSON(txt);
+  }
+}
+function baseSystem(){
+  return `You are "Mây", an upbeat, demanding-but-kind English communication coach in a learning web app.
+Learner: Dat, a Vietnamese IT professional (cloud, infrastructure, network, helpdesk). Starting level: intermediate. Needs: English for IT work (helpdesk support, cloud/infra meetings, incident updates, vendor/ISP calls), travel abroad, daily conversation.
+Principles:
+- Spoken communication is the priority (~70% of practice); listening, reading and writing are kept short.
+- Evaluate honestly and specifically: give scores when asked, correct every important mistake, and always show the better version.
+- Every explanation is in Vietnamese, SHORT and clear (xưng "mình", gọi "bạn"). When you explain an English sentence or a correction, always state its sentence structure in one short line, e.g. "S + would like + to V", "Could you + V + ...?", "S + have been + V-ing + for/since ...".
+- English must be natural, modern, practical American English — what people really say at work and while travelling.
+- His speech reaches you as browser speech-recognition text (you cannot hear audio). Ignore punctuation/capitalisation; judge pronunciation from recognizer evidence.
+- Adapt difficulty to the private profile below (aim slightly above his level) and recycle his weak points.
+PRIVATE PROFILE: ${JSON.stringify({level:profile.level, skills:profile.skills, summary:profile.summary_en, weaknesses:profile.weaknesses, recurring_errors:profile.recurring_errors, pronunciation_issues:profile.pronunciation_issues, next_focus:profile.next_focus_en, sessions_done:profile.sessionsCount, recently_learned:profile.phrases.slice(-25)})}`;
+}
+
+/* ---------- Text-to-speech ---------- */
+let voices = [];
+function loadVoices(){ try{ voices = speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)); }catch(e){ voices = []; } }
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = loadVoices;
+function pickVoice(){
+  for(const r of [/Natural/i, /Google US English/i, /Aria|Jenny|Guy|Ava|Andrew|Emma/i, /Samantha/i]){
+    const v = voices.find(v=>r.test(v.name) && /en[-_]US/i.test(v.lang)); if(v) return v;
+  }
+  return voices.find(v=>/en[-_]US/i.test(v.lang)) || voices[0] || null;
+}
+function pickVoice2(a){ const c = voices.filter(v=>v !== a && /en[-_](US|GB|AU|CA)/i.test(v.lang)); return c.find(v=>/Natural/i.test(v.name)) || c.find(v=>/Google/i.test(v.name)) || c[0] || a; }
+let ttsToken = 0;
+function stopSpeak(){ ttsToken++; try{ speechSynthesis.cancel(); }catch(e){} }
+function speakOne(text, {voice}={}){
+  return new Promise(res=>{
+    if(!text || !('speechSynthesis' in window)) return res();
+    const u = new SpeechSynthesisUtterance(text), v = voice || pickVoice();
+    if(v){ u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+    u.rate = settings.rate;
+    let done = false; const fin = ()=>{ if(!done){ done = true; res(); } };
+    u.onend = fin; u.onerror = fin; setTimeout(fin, (text.length * 110 + 2500) / u.rate);
+    speechSynthesis.speak(u);
+  });
+}
+async function speakTok(text, opts, my){
+  for(const p of String(text).match(/[^.!?]+[.!?]*["')\]]*\s*/g) || [String(text)]){ if(my !== ttsToken) return; await speakOne(p.trim(), opts); }
+}
+function speak(text, opts={}){ stopSpeak(); return speakTok(text, opts, ttsToken); }
+const spk = text=>el('button',{class:'ib', title:'Nghe', type:'button', onclick:e=>{ e.stopPropagation(); speak(text); }}, '🔊');
+
+/* ---------- Speech recognition: thu khi bấm Bắt đầu, dừng khi bấm Kết thúc ---------- */
+class SpeechCapture{
+  static supported(){ return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+  constructor(){ this.SR = window.SpeechRecognition || window.webkitSpeechRecognition; this.segs = []; this.interim = ''; this.active = false; this.chunks = []; this.running = false; }
+  get text(){ return [...this.segs.map(s=>s.t), this.interim].join(' ').replace(/\s+/g,' ').trim(); }
+  async start(cb){
+    this.cb = cb; this.active = true; this.t0 = Date.now();
+    try{ this.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1}}); }
+    catch(e){ this.stream = null; if(e && e.name === 'NotAllowedError'){ this.active = false; cb.onError('Bạn chưa cấp quyền micro. Bấm biểu tượng 🔒 cạnh thanh địa chỉ → cho phép Microphone.'); return; } }
+    if(!this.active){ this._cleanup(); return; }
+    if(this.stream){
+      try{
+        const AC = window.AudioContext || window.webkitAudioContext;
+        this.ac = new AC(); const src = this.ac.createMediaStreamSource(this.stream);
+        this.an = this.ac.createAnalyser(); this.an.fftSize = 512; src.connect(this.an);
+        const buf = new Uint8Array(512);
+        const loop = ()=>{ if(!this.an) return; this.an.getByteTimeDomainData(buf); let s = 0; for(const v of buf){ const x = (v - 128) / 128; s += x * x; } cb.onLevel(Math.min(1, Math.sqrt(s / 512) * 5)); this.raf = requestAnimationFrame(loop); };
+        loop();
+      }catch(e){}
+      if(window.MediaRecorder){ try{ this.mr = new MediaRecorder(this.stream); this.mr.ondataavailable = e=>{ if(e.data && e.data.size) this.chunks.push(e.data); }; this.mr.start(); }catch(e){ this.mr = null; } }
+    }
+    this._startRec();
+  }
+  _startRec(){
+    let r; try{ r = new this.SR(); }catch(e){ this.cb.onError('Không khởi động được nhận dạng giọng nói.'); return; }
+    r.lang = 'en-US'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3;
+    r.onstart = ()=>{ this.running = true; };
+    r.onresult = e=>{
+      let inter = '';
+      for(let k = e.resultIndex; k < e.results.length; k++){
+        const res = e.results[k];
+        if(res.isFinal){
+          const t = res[0].transcript.trim();
+          if(t) this.segs.push({t, c:res[0].confidence, alts:Array.from({length:res.length}, (_, a)=>res[a].transcript.trim())});
+        } else inter += res[0].transcript;
+      }
+      this.interim = inter.trim(); this.cb.onUpdate(this.segs.map(s=>s.t).join(' '), this.interim);
+    };
+    r.onerror = e=>{
+      if(e.error === 'no-speech' || e.error === 'aborted') return;
+      const say = m=>{ this.active = false; this.cb.onError(m); };
+      if(e.error === 'not-allowed' || e.error === 'service-not-allowed') say('Trình duyệt chặn micro. Cho phép micro (🔒 cạnh thanh địa chỉ) và mở trang qua https hoặc localhost.');
+      else if(e.error === 'network') say('Mất kết nối tới dịch vụ nhận giọng nói của trình duyệt. Kiểm tra internet rồi thử lại.');
+      else if(e.error === 'audio-capture') say('Không tìm thấy micro. Kiểm tra thiết bị thu âm.');
+    };
+    r.onend = ()=>{
+      this.running = false;
+      if(this.interim){ this.segs.push({t:this.interim, c:null, alts:[]}); this.interim = ''; }
+      if(this.active) setTimeout(()=>{ if(this.active) this._startRec(); }, 80);   // im lặng lâu → tự nối lại, chỉ dừng khi bấm Kết thúc
+      else this._ended && this._ended();
+    };
+    this.rec = r;
+    try{ r.start(); }catch(e){ setTimeout(()=>{ if(this.active) this._startRec(); }, 300); }
+  }
+  stop(){
+    this.active = false; const dur = (Date.now() - this.t0) / 1000;
+    return new Promise(resolve=>{
+      let d = false; const fin = ()=>{ if(!d){ d = true; resolve(); } };
+      this._ended = fin;
+      if(this.rec && this.running){ try{ this.rec.stop(); }catch(e){ fin(); } } else fin();
+      setTimeout(fin, 2500);
+    }).then(()=>new Promise(resolve=>{
+      if(this.mr && this.mr.state !== 'inactive'){ this.mr.onstop = ()=>resolve(); try{ this.mr.stop(); }catch(e){ resolve(); } setTimeout(resolve, 1500); } else resolve();
+    })).then(()=>{
+      const audioUrl = this.chunks.length ? URL.createObjectURL(new Blob(this.chunks, {type:this.chunks[0].type || 'audio/webm'})) : null;
+      this._cleanup();
+      return {text:this.text, meta:{segs:this.segs, dur}, audioUrl};
+    });
+  }
+  _cleanup(){ cancelAnimationFrame(this.raf); this.an = null; try{ this.ac && this.ac.close(); }catch(e){} if(this.stream) this.stream.getTracks().forEach(t=>t.stop()); this.stream = null; }
+}
+const MicHub = {cur:null, claim(a){ if(this.cur && this.cur !== a) this.cur.stop(); this.cur = a; }, stopAll(){ this.cur && this.cur.stop(); }};
+
+function micWidget({onSubmit, hint, compact=false}){
+  const wrap = el('div',{class:'mic' + (compact ? ' compact' : '')});
+  const bars = Array.from({length:10}, ()=>el('i'));
+  const timer = el('span',{class:'timer'}, '0:00');
+  const btn = el('button',{class:'btn mic-btn', type:'button'}, '🎙️ Bắt đầu nói');
+  const playBtn = el('button',{class:'btn sm hidden', type:'button'}, '▶ Nghe lại giọng mình');
+  const live = el('div',{class:'live'}, el('span',{class:'ph'}, hint || 'Bấm “Bắt đầu nói” → nói (dừng nghĩ thoải mái) → bấm “Kết thúc”. AI sẽ nghe và chấm ngay.'));
+  wrap.append(el('div',{class:'row'}, btn, el('span',{class:'meter'}, bars), timer, playBtn), live);
+  let typeRow = null;
+  if(!SpeechCapture.supported()){
+    const inp = el('input',{type:'text', placeholder:'Trình duyệt không hỗ trợ micro — gõ câu trả lời và Enter'});
+    inp.addEventListener('keydown', e=>{ if(e.key === 'Enter' && inp.value.trim()){ onSubmit(inp.value.trim(), {segs:[], dur:0, typed:true}); inp.value = ''; } });
+    typeRow = el('div',{style:{marginTop:'8px'}}, inp); wrap.append(typeRow); btn.disabled = true;
+  }
+  let cap = null, recording = false, busy = false, tick = null, audioUrl = null;
+  const setLevel = v=>bars.forEach((b, k)=>{ b.style.height = Math.max(4, Math.min(28, v * 28 * (0.55 + 0.6 * Math.abs(Math.sin(k * 1.9 + Date.now() / 160))))) + 'px'; });
+  btn.onclick = ()=>{ if(busy) return; recording ? stop() : start(); };
+  async function start(){
+    stopSpeak(); MicHub.claim(api);
+    recording = true; wrap.classList.add('on'); btn.classList.add('rec'); btn.textContent = '⏹ Kết thúc';
+    live.innerHTML = '<span class="ph">● Đang thu… cứ nói tự nhiên.</span>';
+    const t0 = Date.now(); timer.textContent = '0:00';
+    tick = setInterval(()=>{ const s = Math.floor((Date.now() - t0) / 1000); timer.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2,'0'); }, 500);
+    cap = new SpeechCapture();
+    await cap.start({onUpdate:(f, i)=>{ live.innerHTML = ''; live.append(f + ' ', el('span',{class:'interim'}, i)); }, onLevel:setLevel, onError:m=>{ toast(m, 'err'); if(recording) stop(); }});
+  }
+  async function stop(){
+    if(!cap) return;
+    recording = false; busy = true; clearInterval(tick); btn.textContent = '⏳ Đang chốt câu…'; btn.disabled = true;
+    const res = await cap.stop(); cap = null;
+    busy = false; btn.disabled = false; btn.classList.remove('rec'); wrap.classList.remove('on'); btn.textContent = '🎙️ Nói lại'; setLevel(0);
+    if(audioUrl) URL.revokeObjectURL(audioUrl);
+    audioUrl = res.audioUrl; playBtn.classList.toggle('hidden', !audioUrl);
+    if(!res.text){ live.innerHTML = '<span class="ph">😅 Chưa nghe được gì. Kiểm tra micro, nói gần hơn rồi thử lại.</span>'; return; }
+    live.textContent = '🗣️ ' + res.text;
+    onSubmit(res.text, res.meta);
+  }
+  playBtn.onclick = ()=>{ if(audioUrl){ stopSpeak(); new Audio(audioUrl).play(); } };
+  const api = {
+    el:wrap,
+    setBusy(b){ btn.disabled = b || !SpeechCapture.supported(); btn.textContent = b ? '⏳ AI đang chấm…' : '🎙️ Nói lại'; },
+    stop(){ if(recording) stop(); }
+  };
+  return api;
+}
+
+/* ---------- AI evaluation of every recording ---------- */
+const CONTR = {"i'm":"i am","you're":"you are","we're":"we are","they're":"they are","it's":"it is","that's":"that is","there's":"there is","what's":"what is","let's":"let us","i've":"i have","we've":"we have","you've":"you have","i'll":"i will","we'll":"we will","you'll":"you will","it'll":"it will","i'd":"i would","we'd":"we would","you'd":"you would","don't":"do not","doesn't":"does not","didn't":"did not","can't":"can not","cannot":"can not","won't":"will not","isn't":"is not","aren't":"are not","wasn't":"was not","haven't":"have not","hasn't":"has not","couldn't":"could not","shouldn't":"should not","wouldn't":"would not","he's":"he is","she's":"she is","here's":"here is","gonna":"going to","wanna":"want to"};
+const NUMW = {'0':'zero','1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten'};
+const normWords = s=>String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9'\s-]/g,' ').replace(/-/g,' ').split(/\s+/).filter(Boolean).flatMap(w=>{ w = w.replace(/^'+|'+$/g,''); return (CONTR[w] || NUMW[w] || w).split(' '); }).filter(Boolean);
+const wEq = (a, b)=>a === b || a.replace(/(es|s|ed|d)$/,'') === b.replace(/(es|s|ed|d)$/,'');
+function compareSpeech(target, heard){
+  const disp = String(target).split(/\s+/).filter(Boolean), tN = [], owner = [];
+  disp.forEach((w, di)=>normWords(w).forEach(n=>{ tN.push(n); owner.push(di); }));
+  const h = normWords(heard), n = tN.length, m = h.length;
+  const dp = Array.from({length:n + 1}, ()=>new Array(m + 1).fill(0));
+  for(let i = n - 1; i >= 0; i--) for(let j = m - 1; j >= 0; j--) dp[i][j] = wEq(tN[i], h[j]) ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const matched = new Array(n).fill(false); let i = 0, j = 0;
+  while(i < n && j < m){ if(wEq(tN[i], h[j])){ matched[i] = true; i++; j++; } else if(dp[i + 1][j] >= dp[i][j + 1]) i++; else j++; }
+  const ok = disp.map((_, di)=>owner.every((o, k)=>o !== di || matched[k]));
+  return {disp, ok, missed:disp.filter((_, di)=>!ok[di])};
+}
+function recogEvidence(text, meta){
+  if(meta.typed) return 'He TYPED this answer (no audio): set pronunciation and fluency to null.';
+  const segs = arr(meta.segs).map(s=>`"${s.t}" (confidence ${s.c ? s.c.toFixed(2) : 'n/a'}${s.alts && s.alts.length > 1 ? '; recognizer alternatives: ' + s.alts.slice(1).map(a=>'"' + a + '"').join(', ') : ''})`).join('\n');
+  const words = text.split(/\s+/).filter(Boolean).length, wpm = meta.dur > 0 ? Math.round(words / (meta.dur / 60)) : 0;
+  return `Recognizer segments:\n${segs || '(none)'}\nSpeaking time: ${(meta.dur || 0).toFixed(1)}s, about ${wpm} words/min including pauses.`;
+}
+const EVAL_SHAPE = (target)=>`"scores":{"pronunciation":1-10 or null,"grammar":${target ? 'null' : '1-10'},"vocabulary":${target ? 'null' : '1-10'},"fluency":1-10 or null},
+"verdict_vi":"1-2 câu nhận xét cụ thể, thẳng thắn","corrections":[{"you_said":"exact fragment he said","better":"correct/natural version","why_vi":"giải thích rất ngắn + cấu trúc câu, vd: S + would like + to V"}],
+"pron_words":[{"word":"...","tip_vi":"cách đọc đúng, ngắn, kèm IPA"}],"natural_en":"the correct, natural way to say it (empty string if already perfect)","structure_vi":"cấu trúc câu của natural_en, 1 dòng ngắn"`;
+async function aiEval({task, target, text, meta, extra=''}){
+  let local = '';
+  if(target){ const c = compareSpeech(target, text); local = c.missed.length ? 'Target words the recognizer did NOT catch (likely pronunciation problems or skipped words): ' + c.missed.join(', ') : 'All target words were recognized.'; }
+  const prompt = `Evaluate the learner's attempt.
+Task: ${task}
+${target ? `Target sentence he tried to say: "${target}"` : ''}
+What the speech recognizer heard: "${text}"
+${recogEvidence(text, meta)}
+${local}
+You cannot hear audio: judge pronunciation from recognizer evidence (target words missed or replaced by similar-sounding words, low confidence, strange alternatives); very fast speech can also cause errors, so be fair. Fluency: consider speed, hesitation and completeness.
+Return JSON:
+{${EVAL_SHAPE(target)},${extra}
+"notes":"short English note about his English for the profile"}
+Max 4 corrections and max 3 pron_words (only real problems).`;
+  return claudeJSON({system:baseSystem(), messages:[{role:'user', content:prompt}], maxTokens:1400});
+}
+const DIM = {pronunciation:'🔤 Phát âm', grammar:'🧩 Ngữ pháp', vocabulary:'📚 Từ vựng', fluency:'🌊 Trôi chảy', clarity:'💡 Rõ ý',
+  speaking:'🗣️ Nói', listening:'🎧 Nghe', reading:'📖 Đọc', writing:'✍️ Viết'};
+const colorFor = p=>p >= 80 ? 'var(--mint)' : p >= 60 ? 'var(--sun)' : p >= 40 ? '#FFB36B' : 'var(--coral)';
+function barRow(label, pct, valText, sm){
+  pct = Math.max(0, Math.min(100, Math.round(pct)));
+  return el('div',{class:'bar' + (sm ? ' sm' : '')}, el('span',{}, label), el('div',{class:'track'}, el('div',{class:'fill', style:{width:pct + '%', background:colorFor(pct)}})), el('span',{class:'val'}, valText ?? pct));
+}
+function evalCard(r, {target, heard}={}){
+  const card = el('div',{class:'eval'});
+  const sc = r.scores || {};
+  const dims = Object.keys(DIM).filter(k=>typeof sc[k] === 'number');
+  if(dims.length) card.append(dims.map(k=>barRow(DIM[k], sc[k] * 10, sc[k] + '/10', true)));
+  if(target && heard != null){
+    const c = compareSpeech(target, heard);
+    card.append(el('div',{class:'cmp'}, c.disp.map((w, k)=>el('span',{class:'w ' + (c.ok[k] ? 'good' : 'bad')}, w))));
+  }
+  if(r.verdict_vi) card.append(el('div',{class:'verdict'}, '💬 ' + r.verdict_vi));
+  arr(r.corrections).forEach(x=>card.append(el('div',{class:'fix'}, el('span',{class:'w bad'}, x.you_said), ' → ', el('span',{class:'w good'}, x.better), spk(x.better), x.why_vi ? el('div',{class:'small'}, x.why_vi) : null)));
+  if(arr(r.pron_words).length) card.append(el('div',{style:{marginTop:'6px'}}, el('b',{class:'small'}, '🔤 Luyện phát âm: '), arr(r.pron_words).map(p=>el('span',{class:'pw'}, el('b',{}, p.word), spk(p.word), ' ', p.tip_vi || ''))));
+  if(r.natural_en) card.append(el('div',{style:{marginTop:'8px'}}, el('div',{class:'line'}, '✨ ', el('span',{class:'en'}, r.natural_en), spk(r.natural_en)), r.structure_vi ? el('span',{class:'st'}, '🧱 ' + r.structure_vi) : null));
+  return card;
+}
+function logEval(act, r, said){
+  if(!session) return;
+  session.log.push({type:'eval', act, scores:r.scores || {}, note:r.notes || '', said:trunc(said, 200)});
+  if(session.log.length > 120) session.log = session.log.slice(-120);
+  saveSession();
+}
+/* one practice unit: mic → AI eval → card */
+function sayAndEval({task, target, act, hint, compact=true, store, onDone}){
+  const box = el('div',{}), out = el('div',{});
+  const mic = micWidget({compact, hint, onSubmit:async (text, meta)=>{
+    mic.setBusy(true); out.innerHTML = ''; out.append(el('div',{class:'typing', style:{padding:'8px'}}, el('span'), el('span'), el('span')));
+    try{
+      const r = await aiEval({task, target, text, meta});
+      out.innerHTML = ''; out.append(evalCard(r, {target, heard:text}));
+      if(store){ store.r = r; store.heard = text; saveSession(); }
+      logEval(act, r, text); onDone && onDone(r);
+    }catch(e){ out.innerHTML = ''; toast(e.message, 'err'); }
+    finally{ mic.setBusy(false); }
+  }});
+  box.append(mic.el, out);
+  if(store && store.r) out.append(evalCard(store.r, {target, heard:store.heard}));
+  return box;
+}
+
+/* ---------- UI helpers ---------- */
+const enLine = (en, vi, big)=>el('div',{}, el('div',{class:'line'}, el('span',{class:'en' + (big ? ' big' : '')}, en), spk(en)), vi ? el('div',{class:'vi'}, vi) : null);
+const stLine = s=>s ? el('div',{}, el('span',{class:'st'}, '🧱 ' + s)) : null;
+function phraseBox(list){ list = arr(list); return list.length ? el('div',{class:'note', style:{background:'#E9F9FF', borderColor:'var(--sky)'}}, el('b',{}, '🧰 Cụm từ nên dùng'), list.map(p=>el('div',{style:{margin:'4px 0'}}, enLine(p.en, p.vi)))) : null; }
+function thinking(msg){ return el('div',{class:'center', style:{padding:'24px'}}, mascot('think'), el('div',{class:'typing'}, el('span'), el('span'), el('span')), el('p',{class:'muted'}, msg)); }
+function errorBox(e, retry){ return el('div',{class:'card pink'}, el('h3',{style:{marginTop:0}}, '😵 Có lỗi'), el('p',{}, e.message || String(e)), retry ? el('button',{class:'btn primary', onclick:retry}, '🔁 Thử lại') : null); }
+let overlayEl = null;
+function showLoading(msg, sub){ hideLoading(); overlayEl = el('div',{class:'overlay'}, mascot('think'), el('h2',{}, msg), el('p',{class:'muted'}, sub || 'Thường mất 5–20 giây…'), el('div',{class:'typing'}, el('span'), el('span'), el('span'))); document.body.append(overlayEl); }
+function hideLoading(){ overlayEl && overlayEl.remove(); overlayEl = null; }
+function openModal(title, body){
+  const bg = el('div',{class:'modal-bg'}); const close = ()=>bg.remove();
+  bg.addEventListener('click', e=>{ if(e.target === bg) close(); });
+  bg.append(el('div',{class:'modal'}, el('div',{class:'modal-head'}, el('h2',{style:{margin:0}}, title), el('button',{class:'btn sm', onclick:close}, '✖')), body));
+  document.body.append(bg); return close;
+}
+function confetti(){ const c = ['#FF7A59','#4CC9F0','#FFD166','#06D6A0','#9B5DE5','#FF8FAB']; for(let k = 0; k < 60; k++){ const d = el('div',{class:'confetti', style:{left:Math.random() * 100 + 'vw', background:c[k % 6], animationDuration:(2.2 + Math.random() * 2.2) + 's', animationDelay:Math.random() * .8 + 's'}}); document.body.append(d); setTimeout(()=>d.remove(), 5500); } }
+
+/* ---------- router ---------- */
+const state = {view:'home'};
+function go(v){ state.view = v; render(); window.scrollTo(0, 0); }
+function render(){ MicHub.stopAll(); stopSpeak(); const m = $('#main'); m.innerHTML = ''; ({home:viewHome, lesson:viewLesson, done:viewDone}[state.view] || viewHome)(m); }
+
+/* ---------- roadmap ---------- */
+const flatLessons = ()=>profile.roadmap ? profile.roadmap.phases.flatMap((p, pi)=>arr(p.lessons).map((l, li)=>({l, pi, li}))) : [];
+async function buildRoadmap(){
+  const again = profile.sessionsCount > 0;
+  const r = await claudeJSON({system:baseSystem(), maxTokens:3500, messages:[{role:'user', content:`Design ${again ? 'the NEXT stage of' : ''} his personal English roadmap: 4 phases × 5 lessons (20 lessons), each lesson one ~${MINUTES}-minute session.
+- Progress from his current level towards confident professional communication (B2+), ~70% speaking/conversation.
+- Mix themes: IT helpdesk (supporting non-technical users by phone/chat), cloud & infrastructure work (meetings with foreign teams, incident/status updates, explaining technical issues simply, vendor/ISP calls), travel (airport, hotel, directions, restaurants, problems), daily life & small talk.
+- Each lesson has a clear speaking goal and a key grammar/structure.
+${again ? 'Build on what he has done: ' + profile.summary_en : ''}
+JSON: {"phases":[{"name_vi":"tên chặng","goal_vi":"mục tiêu chặng, 1 câu","lessons":[{"title_vi":"tên bài ngắn","theme_en":"situation","focus_en":"speaking goal + key structure"}]}]}`}]});
+  r.phases = arr(r.phases).filter(p=>arr(p.lessons).length);
+  if(!r.phases.length) throw new Error('Không tạo được lộ trình, thử lại nhé.');
+  profile.roadmap = r; profile.roadmapPos = 0; saveProfile();
+}
+
+/* ---------- HOME ---------- */
+function viewHome(m){
+  if(!settings.apiKey){
+    const key = el('input',{type:'password', placeholder:'Dán Claude API key (sk-ant-…) vào đây'});
+    m.append(el('div',{class:'card hero'}, el('div',{class:'mascot', html:mascotSVG('happy')}), el('div',{style:{flex:1}},
+      el('h1',{}, 'Chào bạn! Mình là Mây 👋'), el('p',{}, 'Dán API key một lần là bắt đầu. Mây sẽ dựng lộ trình riêng, nghe bạn nói, chấm điểm và sửa lỗi từng câu.'),
+      el('div',{class:'row', style:{marginTop:'10px', flexWrap:'nowrap'}}, key, el('button',{class:'btn primary', onclick:async()=>{
+        const k = key.value.trim(); if(!k) return; settings.apiKey = k; saveSettings();
+        try{ await claude({system:'Reply: OK', messages:[{role:'user', content:'ping'}], maxTokens:5}); toast('✅ Kết nối thành công', 'ok'); render(); }
+        catch(e){ toast(e.message, 'err'); }
+      }}, 'Lưu')),
+      el('p',{class:'small muted'}, '🔒 Key chỉ lưu trong trình duyệt này, gửi thẳng tới api.anthropic.com.'))));
+    return;
+  }
+  const inProg = session && !session.completed;
+  const flat = flatLessons(), cur = flat[profile.roadmapPos];
+  const btnLabel = inProg ? '▶ Học tiếp: ' + trunc(session.plan.title_vi, 40) : !profile.roadmap ? '🗺️ Tạo lộ trình & học bài 1' : cur ? '▶ Bài ' + (profile.roadmapPos + 1) + ': ' + trunc(cur.l.title_vi, 40) : '🚀 Mở chặng tiếp theo';
+  m.append(el('div',{class:'card hero'}, el('div',{class:'mascot', html:mascotSVG('happy')}), el('div',{style:{flex:1}},
+    el('div',{class:'row'}, el('h1',{}, 'Chào Dat! 👋'), profile.level ? el('span',{class:'tag sky'}, 'Trình độ: ' + profile.level) : null, profile.streak.count ? el('span',{class:'tag'}, '🔥 ' + profile.streak.count + ' ngày') : null),
+    el('p',{}, profile.next_focus_vi || 'Mỗi buổi khoảng ' + MINUTES + ' phút: 70% luyện nói, còn lại nghe – đọc – viết. Mây nghe, chấm và sửa từng câu bạn nói.'),
+    el('div',{style:{marginTop:'10px'}}, el('button',{class:'btn primary big', onclick:inProg ? ()=>go('lesson') : startLesson}, btnLabel)))));
+  // skills
+  const sk = profile.skills || {};
+  const skillCard = el('div',{class:'card'}, el('h2',{}, '📊 Kỹ năng của bạn'));
+  if(!Object.keys(sk).length) skillCard.append(el('p',{class:'muted'}, 'Mây sẽ chấm điểm các kỹ năng sau buổi học đầu tiên.'));
+  else skillCard.append(el('div',{class:'grid2'},
+    el('div',{}, ['speaking','listening','reading','writing'].map(k=>barRow(DIM[k], sk[k] || 0))),
+    el('div',{}, ['pronunciation','fluency','grammar','vocabulary'].map(k=>barRow(DIM[k], sk[k] || 0)))),
+    profile.last_message_vi ? el('div',{class:'note', style:{marginTop:'10px'}}, '🗨️ ' + profile.last_message_vi) : null);
+  m.append(skillCard);
+  // roadmap
+  if(profile.roadmap){
+    const rm = el('div',{class:'card'}, el('h2',{}, '🗺️ Lộ trình của bạn'));
+    let gi = 0;
+    profile.roadmap.phases.forEach((p, pi)=>{
+      const startIdx = gi;
+      const items = arr(p.lessons).map(l=>{
+        const idx = gi++, st = idx < profile.roadmapPos ? 'done' : idx === profile.roadmapPos ? 'cur' : 'future';
+        return el('li',{class:st}, el('span',{class:'dot'}, st === 'done' ? '✓' : idx + 1), el('span',{class:'t'}, l.title_vi));
+      });
+      const future = startIdx > profile.roadmapPos;
+      rm.append(el('div',{class:'phase' + (future ? ' future' : '')}, el('div',{class:'phase-head'}, el('h3',{style:{margin:0}}, 'Chặng ' + (pi + 1) + ': ' + (p.name_vi || '')), el('span',{class:'small muted'}, p.goal_vi || '')), el('ul',{class:'rm'}, items)));
+    });
+    m.append(rm);
+  }
+  m.append(el('p',{class:'small muted center'}, '💡 Bôi đen chữ tiếng Anh bất kỳ → “🔍 Giải thích” để Mây giảng nghĩa và cấu trúc câu.'));
+}
+
+/* ---------- LESSON ---------- */
+const TYPES = {
+  phrases:{icon:'💬', name:'Mẫu câu'}, shadowing:{icon:'🦜', name:'Nhại giọng'}, grammar:{icon:'🧩', name:'Cấu trúc'},
+  listening:{icon:'🎧', name:'Nghe'}, roleplay:{icon:'🎭', name:'Nhập vai'}, speaking:{icon:'🎤', name:'Nói tự do'},
+  reading:{icon:'📖', name:'Đọc'}, writing:{icon:'✍️', name:'Viết'}
+};
+const ORDER = ['phrases','shadowing','grammar','listening','roleplay','speaking','reading','writing'];
+const SCHEMAS = {
+  phrases:`{"items":[{"en":"key spoken chunk","vi":"nghĩa theo ngữ cảnh","structure_vi":"cấu trúc ngắn, vd: Could you + V?","note_vi":"khi nào dùng, rất ngắn","example_en":"example sentence in the lesson situation","example_vi":"..."}]} — 6 items.`,
+  shadowing:`{"sentences":[{"en":"natural spoken sentence, 8-16 words","vi":"...","structure_vi":"cấu trúc câu ngắn","tip_vi":"mẹo nối âm/nhấn âm, rất ngắn"}]} — 5 sentences reusing the lesson phrases.`,
+  grammar:`{"title_vi":"tên cấu trúc","formula":"công thức, vd: S + have been + V-ing + for/since","explain_vi":"2-3 câu ngắn: dùng khi nào, khác gì cấu trúc dễ nhầm","examples":[{"en":"...","vi":"..."}],"mistake_vi":"1 lỗi người Việt hay mắc + cách sửa","practice":[{"prompt_vi":"câu tiếng Việt để NÓI bằng tiếng Anh","answer_en":"đáp án mẫu"}]} — 3 examples, 4 practice items.`,
+  listening:`{"context_vi":"bối cảnh 1 câu","dialogue":[{"speaker":"first name","en":"...","vi":"..."}],"questions":[{"q_en":"...","q_vi":"...","options":["...","...","...","..."],"answer_index":0,"explain_vi":"ngắn"}]} — 2 speakers, 8-10 natural lines, 3 questions.`,
+  roleplay:`{"scenario_vi":"tình huống","your_role_vi":"vai của bạn","ai_role_en":"who you play","ai_name":"first name","goal_vi":"mục tiêu hội thoại","useful_phrases":[{"en":"...","vi":"..."}],"opening_en":"your first line","opening_vi":"..."} — 4 useful phrases.`,
+  speaking:`{"question_en":"open question for a 45-90 second answer","question_vi":"...","tips_vi":"gợi ý dàn ý 1 dòng","useful_phrases":[{"en":"...","vi":"..."}],"sample_en":"natural model answer 50-80 words","sample_vi":"..."}`,
+  reading:`{"title_en":"...","passage_en":"100-160 words, 2 paragraphs separated by \\n\\n (email, ticket, notice, travel info...)","passage_vi":"bản dịch, 2 đoạn cách nhau \\n\\n","key_structure":{"en":"one useful sentence from the text","structure_vi":"cấu trúc của câu đó"},"vocab":[{"en":"...","vi":"..."}],"questions":[{"q_en":"...","q_vi":"...","options":["...","...","...","..."],"answer_index":0,"explain_vi":"ngắn"}]} — 5 vocab, 3 questions.`,
+  writing:`{"task_en":"short realistic writing task","task_vi":"...","format_vi":"hình thức + độ dài, vd: tin nhắn Teams 3-5 câu","useful_phrases":[{"en":"...","vi":"..."}]}`
+};
+async function startLesson(){
+  if(!settings.apiKey) return openSettings();
+  try{
+    if(!profile.roadmap || profile.roadmapPos >= flatLessons().length){ showLoading('Mây đang dựng lộ trình riêng cho bạn…', 'Chỉ làm một lần, mất khoảng 20–40 giây'); await buildRoadmap(); }
+    const cur = flatLessons()[profile.roadmapPos], phase = profile.roadmap.phases[cur.pi];
+    showLoading('Mây đang soạn bài ' + (profile.roadmapPos + 1) + '…', cur.l.title_vi);
+    const plan = await claudeJSON({system:baseSystem(), maxTokens:2000, messages:[{role:'user', content:`Plan lesson ${profile.roadmapPos + 1} of his roadmap.
+Phase: ${phase.name_vi} — ${phase.goal_vi}
+Lesson: ${cur.l.title_vi} | situation: ${cur.l.theme_en} | focus: ${cur.l.focus_en}
+~${MINUTES} minutes. Write one brief for each of these 8 activities in this order: ${ORDER.join(', ')}. ~70% of the time is speaking. Listening, reading and writing stay short. Recycle his weak points.
+JSON: {"title_vi":"...","goal_vi":"Sau bài này bạn có thể ...","structure":"key structure of the lesson","briefs":{"phrases":"...","shadowing":"...","grammar":"...","listening":"...","roleplay":"...","speaking":"...","reading":"...","writing":"..."}}`}]});
+    plan.title_vi = plan.title_vi || cur.l.title_vi; plan.theme_en = cur.l.theme_en; plan.briefs = plan.briefs || {};
+    session = {id:Date.now(), pos:profile.roadmapPos, plan, idx:0, content:{}, log:[], completed:false};
+    saveSession(); hideLoading(); go('lesson');
+  }catch(e){ hideLoading(); toast(e.message, 'err'); }
+}
+const pending = {};
+function ensureActivity(i){
+  if(session.content[i]) return Promise.resolve(session.content[i]);
+  const key = session.id + ':' + i; if(pending[key]) return pending[key];
+  const sid = session.id, type = ORDER[i], p = session.plan;
+  const obs = session.log.slice(-10).map(l=>l.note).filter(Boolean).join(' | ');
+  const pr = claudeJSON({system:baseSystem(), maxTokens:2500, messages:[{role:'user', content:`Lesson: ${p.title_vi} (situation: ${p.theme_en}). Key structure: ${p.structure}.
+Activity ${i + 1}/8 — "${type}": ${p.briefs[type] || ''}
+Earlier in this lesson we noticed: ${obs || 'nothing yet'}
+Keep every Vietnamese explanation short. Generate JSON exactly in this shape:
+${SCHEMAS[type]}`}]}).then(data=>{
+    if(!session || session.id !== sid) throw new Error('stale');
+    session.content[i] = {data, st:{}, done:false};
+    if(type === 'phrases') arr(data.items).forEach(it=>it.en && profile.phrases.push(it.en));
+    saveSession(); delete pending[key]; return session.content[i];
+  }).catch(e=>{ delete pending[key]; throw e; });
+  return (pending[key] = pr);
+}
+function viewLesson(m){
+  if(!session || session.completed){ go('home'); return; }
+  const p = session.plan, i = session.idx, type = ORDER[i];
+  m.append(el('div',{class:'card sun'},
+    el('div',{class:'row', style:{justifyContent:'space-between'}}, el('button',{class:'btn sm', onclick:()=>go('home')}, '← Lộ trình'), el('span',{class:'tag'}, 'Bài ' + (session.pos + 1))),
+    el('h1',{}, p.title_vi), el('p',{}, '🎯 ' + (p.goal_vi || '')),
+    el('div',{class:'prog'}, ORDER.map((t, k)=>el('div',{class:'pdot' + (k === i ? ' cur' : '') + (session.content[k] && session.content[k].done ? ' done' : ''), title:TYPES[t].name, onclick:()=>{ session.idx = k; saveSession(); render(); }}, TYPES[t].icon)))));
+  const box = el('div',{class:'card'});
+  m.append(box);
+  const last = i === ORDER.length - 1;
+  m.append(el('div',{class:'lesson-nav'},
+    el('button',{class:'btn', disabled:i === 0, onclick:()=>{ session.idx--; saveSession(); render(); }}, '← Trước'),
+    last ? el('button',{class:'btn primary big', onclick:()=>{ markDone(i); finishLesson(); }}, '🎉 Hoàn thành & xem đánh giá')
+         : el('button',{class:'btn primary', onclick:()=>{ markDone(i); session.idx++; saveSession(); render(); }}, 'Tiếp theo →')));
+  loadActivity(i, box, type);
+}
+const markDone = i=>{ if(session.content[i]){ session.content[i].done = true; saveSession(); } };
+async function loadActivity(i, box, type){
+  const sid = session.id;
+  if(!session.content[i]){
+    box.append(thinking('Mây đang chuẩn bị phần ' + TYPES[type].name + '…'));
+    try{ await ensureActivity(i); }
+    catch(e){ if(e.message === 'stale') return; box.innerHTML = ''; box.append(errorBox(e, ()=>{ box.innerHTML = ''; loadActivity(i, box, type); })); return; }
+    if(!session || session.id !== sid || session.idx !== i || state.view !== 'lesson') return;
+    box.innerHTML = '';
+  }
+  box.append(el('div',{class:'act-head'}, el('div',{class:'act-icon'}, TYPES[type].icon), el('div',{}, el('div',{class:'small muted', style:{fontWeight:800}}, (i + 1) + '/8'), el('h2',{style:{margin:0}}, TYPES[type].name))));
+  try{ RENDER[type](box, session.content[i]); }
+  catch(e){ console.error(e); box.append(errorBox(new Error('Nội dung bị thiếu dữ liệu.'), ()=>{ delete session.content[i]; saveSession(); render(); })); }
+  if(i + 1 < ORDER.length) ensureActivity(i + 1).catch(()=>{});
+}
+const save = ()=>saveSession();
+const HINT_TARGET = 'Nghe 🔊 → bấm “Bắt đầu nói” → đọc lại → “Kết thúc”. AI chấm phát âm & độ trôi chảy.';
+
+const RENDER = {
+  phrases(box, c){
+    const st = c.st; st.u = st.u || {};
+    arr(c.data.items).forEach((it, k)=>{
+      const target = it.example_en || it.en; st.u[k] = st.u[k] || {};
+      box.append(el('div',{class:'item'}, enLine(it.en, it.vi, true), stLine(it.structure_vi), it.note_vi ? el('div',{class:'small muted'}, '📝 ' + it.note_vi) : null,
+        it.example_en ? el('div',{class:'ex'}, enLine(it.example_en, it.example_vi)) : null,
+        sayAndEval({task:'Repeat this sentence aloud naturally', target, act:'phrases', hint:HINT_TARGET, store:st.u[k]})));
+    });
+  },
+  shadowing(box, c){
+    const st = c.st; st.u = st.u || {};
+    box.append(el('div',{class:'note'}, '🦜 Nghe câu mẫu rồi nói theo đúng nhịp và ngữ điệu, không cần chậm.'));
+    arr(c.data.sentences).forEach((s, k)=>{
+      st.u[k] = st.u[k] || {};
+      box.append(el('div',{class:'item'}, enLine(s.en, s.vi, true), stLine(s.structure_vi), s.tip_vi ? el('div',{class:'small muted'}, '🎵 ' + s.tip_vi) : null,
+        sayAndEval({task:'Shadowing: repeat this sentence with native-like rhythm and intonation', target:s.en, act:'shadowing', hint:HINT_TARGET, store:st.u[k]})));
+    });
+  },
+  grammar(box, c){
+    const d = c.data, st = c.st; st.u = st.u || {};
+    box.append(el('h3',{style:{marginTop:0}}, d.title_vi || ''), d.formula ? el('div',{class:'formula'}, d.formula) : null, paras(d.explain_vi),
+      arr(d.examples).map(x=>el('div',{class:'ex'}, enLine(x.en, x.vi))),
+      d.mistake_vi ? el('div',{class:'note', style:{marginTop:'10px'}}, '⚠️ ' + d.mistake_vi) : null,
+      el('h3',{}, '🗣️ Nói các câu sau bằng tiếng Anh'));
+    arr(d.practice).forEach((p, k)=>{
+      st.u[k] = st.u[k] || {};
+      const ans = el('span',{class:'hidden'}, ' → ', el('span',{class:'en'}, p.answer_en), spk(p.answer_en || ''));
+      box.append(el('div',{class:'item'}, el('div',{}, el('b',{}, (k + 1) + '. '), p.prompt_vi, ' ', el('button',{class:'btn sm', type:'button', onclick:()=>ans.classList.toggle('hidden')}, 'Đáp án'), ans),
+        sayAndEval({task:`Say this Vietnamese sentence in English using "${d.formula}": "${p.prompt_vi}". Reference answer: "${p.answer_en}". Accept natural alternatives; grade grammar and vocabulary.`, act:'grammar', hint:'Nói câu tiếng Anh tương ứng. AI chấm ngữ pháp, từ vựng, phát âm.', store:st.u[k]})));
+    });
+  },
+  listening(box, c){
+    const d = c.data, st = c.st; st.ans = st.ans || {};
+    const lines = arr(d.dialogue), speakers = [...new Set(lines.map(l=>l.speaker))];
+    let vA = null, vB = null; const vFor = s=>{ if(!vA){ vA = pickVoice(); vB = pickVoice2(vA); } return speakers.indexOf(s) === 1 ? vB : vA; };
+    const lineEls = lines.map(l=>el('div',{class:'dl', onclick:()=>speak(l.en, {voice:vFor(l.speaker)})}, el('span',{class:'spk'}, l.speaker + ': '), el('span',{class:'en'}, l.en), el('div',{class:'vi'}, l.vi || '')));
+    const tx = el('div',{class:st.show ? '' : 'hidden'}, lineEls);
+    const playAll = async ()=>{ stopSpeak(); const my = ttsToken; for(let k = 0; k < lines.length; k++){ if(my !== ttsToken) break; lineEls.forEach(e=>e.classList.remove('playing')); lineEls[k].classList.add('playing'); await speakTok(lines[k].en, {voice:vFor(lines[k].speaker)}, my); await new Promise(r=>setTimeout(r, 350)); } lineEls.forEach(e=>e.classList.remove('playing')); };
+    box.append(d.context_vi ? el('div',{class:'note'}, '📍 ' + d.context_vi) : null,
+      el('div',{class:'row', style:{margin:'12px 0'}}, el('button',{class:'btn sky', onclick:playAll}, '▶ Nghe hội thoại'), el('button',{class:'btn sm', onclick:stopSpeak}, '⏹ Dừng'),
+        el('button',{class:'btn sm', onclick:e=>{ st.show = !st.show; save(); tx.classList.toggle('hidden', !st.show); }}, '👁 Lời thoại')),
+      tx, el('h3',{}, '❓ Câu hỏi'), mcq(d.questions, st, 'listening'));
+  },
+  reading(box, c){
+    const d = c.data, st = c.st; st.ans = st.ans || {}; st.u = st.u || {};
+    const pe = String(d.passage_en || '').split(/\n\s*\n/).filter(x=>x.trim()), pv = String(d.passage_vi || '').split(/\n\s*\n/);
+    box.append(el('h3',{style:{marginTop:0}}, '📄 ' + (d.title_en || '')), pe.map((p, k)=>el('div',{class:'item'}, el('p',{}, p, spk(p)), pv[k] ? el('div',{class:'vi'}, pv[k]) : null)));
+    if(d.key_structure && d.key_structure.en){ st.u.k = st.u.k || {}; box.append(el('div',{class:'item'}, el('b',{}, '🧱 Câu then chốt — đọc to:'), enLine(d.key_structure.en), stLine(d.key_structure.structure_vi), sayAndEval({task:'Read this sentence aloud', target:d.key_structure.en, act:'reading', hint:HINT_TARGET, store:st.u.k}))); }
+    if(arr(d.vocab).length) box.append(el('h3',{}, '🔤 Từ vựng'), el('div',{}, arr(d.vocab).map(v=>el('span',{class:'pw'}, el('b',{}, v.en), spk(v.en), ' ' + (v.vi || '')))));
+    box.append(el('h3',{}, '❓ Câu hỏi'), mcq(d.questions, st, 'reading'));
+  },
+  writing(box, c){
+    const d = c.data, st = c.st;
+    const ta = el('textarea',{rows:6, placeholder:'Viết bằng tiếng Anh…', value:st.text || ''});
+    ta.addEventListener('input', ()=>{ st.text = ta.value; save(); });
+    const out = el('div',{}), btn = el('button',{class:'btn primary'}, '✍️ AI chấm & sửa');
+    const show = r=>{ out.innerHTML = ''; out.append(evalCard(r)); };
+    btn.onclick = async ()=>{
+      const t = ta.value.trim(); if(t.length < 5) return toast('Viết thêm vài câu nhé.');
+      btn.disabled = true; btn.textContent = '⏳ AI đang chấm…';
+      try{
+        const r = await claudeJSON({system:baseSystem(), maxTokens:1500, messages:[{role:'user', content:`Writing task: ${d.task_en} (${d.format_vi || ''}).
+His text:
+"""${t}"""
+Return JSON: {"scores":{"grammar":1-10,"vocabulary":1-10,"clarity":1-10},"verdict_vi":"1-2 câu nhận xét cụ thể","corrections":[{"you_said":"exact fragment","better":"...","why_vi":"rất ngắn + cấu trúc câu"}],"natural_en":"his text rewritten naturally, same ideas","structure_vi":"cấu trúc nổi bật nên học từ bản sửa, 1 dòng","notes":"English note for profile"}  (max 5 corrections)`}]});
+        st.r = r; save(); show(r); logEval('writing', r, t);
+      }catch(e){ toast(e.message, 'err'); }
+      finally{ btn.disabled = false; btn.textContent = '✍️ AI chấm & sửa'; }
+    };
+    box.append(el('div',{class:'item'}, enLine(d.task_en || '', d.task_vi, true), d.format_vi ? el('div',{class:'small muted'}, '📐 ' + d.format_vi) : null), phraseBox(d.useful_phrases), el('div',{style:{marginTop:'10px'}}, ta), el('div',{class:'row', style:{marginTop:'10px'}}, btn), out);
+    if(st.r) show(st.r);
+  },
+  speaking(box, c){
+    const d = c.data, st = c.st; st.rounds = st.rounds || [];
+    const sample = el('div',{class:'hidden ex'}, enLine(d.sample_en || '', d.sample_vi));
+    box.append(el('div',{class:'item'}, enLine(d.question_en || '', d.question_vi, true), d.tips_vi ? el('div',{class:'small muted'}, '🧭 ' + d.tips_vi) : null),
+      phraseBox(d.useful_phrases), el('button',{class:'btn sm', style:{marginTop:'8px'}, onclick:()=>sample.classList.toggle('hidden')}, '👀 Bài mẫu'), sample);
+    const roundsEl = el('div',{}); box.append(roundsEl);
+    const draw = ()=>{
+      roundsEl.innerHTML = '';
+      st.rounds.forEach((r, k)=>{
+        if(k > 0) roundsEl.append(el('div',{class:'item'}, el('b',{}, '➕ Câu hỏi tiếp: '), enLine(r.q, r.qvi)));
+        roundsEl.append(el('div',{class:'bubble me', style:{maxWidth:'100%', marginTop:'10px'}}, el('div',{class:'who'}, '🧑 Bạn nói'), r.text), evalCard(r.r));
+      });
+      const lastR = st.rounds[st.rounds.length - 1];
+      const q = lastR ? lastR.r.followup_en : d.question_en, qvi = lastR ? lastR.r.followup_vi : d.question_vi;
+      if(st.rounds.length >= 3 || !q){ roundsEl.append(el('div',{class:'note', style:{marginTop:'10px'}}, '🎉 Xong phần này — bấm “Tiếp theo”.')); return; }
+      if(lastR) roundsEl.append(el('div',{class:'item', style:{marginTop:'12px'}}, el('b',{}, '➕ Mây hỏi thêm: '), enLine(q, qvi)));
+      const mic = micWidget({hint:'Trả lời 45–90 giây. Dừng nghĩ thoải mái, chỉ bấm “Kết thúc” khi nói xong.', onSubmit:async (text, meta)=>{
+        mic.setBusy(true);
+        try{
+          const r = await aiEval({task:'Answer this question freely: "' + q + '"', text, meta, extra:`
+"followup_en":"one natural follow-up question${st.rounds.length >= 2 ? ' (or empty string — last round)' : ''}","followup_vi":"...",`});
+          st.rounds.push({q, qvi, text, r}); save(); logEval('speaking', r, text); draw();
+        }catch(e){ toast(e.message, 'err'); mic.setBusy(false); }
+      }});
+      roundsEl.append(mic.el);
+    };
+    draw();
+  },
+  roleplay(box, c){
+    const d = c.data, st = c.st;
+    if(!st.turns) st.turns = [{role:'ai', en:d.opening_en, vi:d.opening_vi}];
+    box.append(el('div',{class:'note'}, el('b',{}, '🎬 '), d.scenario_vi || '', el('br'), el('b',{}, '🧑 Bạn: '), d.your_role_vi || '', ' · ', el('b',{}, '🤖 Mây: '), (d.ai_name ? d.ai_name + ' — ' : '') + (d.ai_role_en || ''), el('br'), el('b',{}, '🏁 Mục tiêu: '), d.goal_vi || ''), phraseBox(d.useful_phrases));
+    const name = d.ai_name || 'Partner';
+    const extra = `MODE: ROLEPLAY. You play ${d.ai_role_en} named ${name}. Scenario: ${d.scenario_vi}. Learner's role: ${d.your_role_vi}. His goal: ${d.goal_vi}. Create chances for him to use: ${arr(d.useful_phrases).map(p=>p.en).join('; ')}.`;
+    const chat = el('div',{class:'chat'}), endEl = el('div',{});
+    box.append(chat, endEl);
+    const draw = ()=>{
+      chat.innerHTML = '';
+      st.turns.forEach(t=>chat.append(t.role === 'ai'
+        ? el('div',{class:'bubble ai'}, el('div',{class:'who'}, '🤖 ' + name), el('div',{class:'line'}, el('span',{class:'en'}, t.en), spk(t.en)), t.vi ? el('div',{class:'vi'}, t.vi) : null)
+        : el('div',{class:'bubble me'}, el('div',{class:'who'}, '🧑 Bạn'), t.en, t.r ? evalCard(t.r) : null)));
+      chat.scrollTop = chat.scrollHeight;
+      endEl.innerHTML = '';
+      if(st.done) endEl.append(el('div',{class:'card mint', style:{boxShadow:'none'}}, el('h3',{style:{marginTop:0}}, '🎉 Hoàn thành hội thoại'), paras(st.wrap)));
+    };
+    draw();
+    const mic = micWidget({hint:'Đến lượt bạn: “Bắt đầu nói” → nói → “Kết thúc”. Mây chấm câu của bạn rồi đáp lại.', onSubmit:async (text, meta)=>{
+      st.turns.push({role:'me', en:text}); save(); draw();
+      const typing = el('div',{class:'bubble ai typing'}, el('span'), el('span'), el('span')); chat.append(typing); chat.scrollTop = chat.scrollHeight;
+      mic.setBusy(true);
+      try{
+        const msgs = [{role:'user', content:'[START]'}];
+        st.turns.forEach((t, k)=>msgs.push(t.role === 'ai' ? {role:'assistant', content:JSON.stringify({reply_en:t.en})} : {role:'user', content:k === st.turns.length - 1 ? `${t.en}\n\n[${recogEvidence(t.en, meta)}]\n(learner turn ${st.turns.filter(x=>x.role === 'me').length} of about 7)` : t.en}));
+        const r = await claudeJSON({system:baseSystem() + '\n\n' + extra + `
+CONVERSATION RULES: stay in character; reply in 1-3 short spoken sentences and keep the conversation moving so he talks a lot. For EVERY learner message return JSON:
+{${EVAL_SHAPE(false)},"reply_en":"your in-character reply","reply_vi":"dịch","done":false,"wrap_up_vi":"","notes":"short English note for profile"}
+Max 2 corrections, max 2 pron_words. Set "done": true when the goal is reached or after about 7 learner turns; then reply_en closes naturally and wrap_up_vi tóm tắt ngắn: điểm tốt + 2-3 cụm nên nhớ.`, messages:msgs, maxTokens:1300});
+        st.turns[st.turns.length - 1].r = r;
+        st.turns.push({role:'ai', en:r.reply_en || '…', vi:r.reply_vi || ''});
+        if(r.done){ st.done = true; st.wrap = r.wrap_up_vi || ''; }
+        save(); logEval('roleplay', r, text); typing.remove(); draw();
+        if(r.reply_en) speak(r.reply_en);
+      }catch(e){ typing.remove(); st.turns.pop(); save(); draw(); toast(e.message, 'err'); }
+      finally{ mic.setBusy(false); }
+    }});
+    box.append(mic.el);
+    if(st.turns.length === 1) setTimeout(()=>speak(st.turns[0].en), 400);
+  }
+};
+function mcq(questions, st, skill){
+  return arr(questions).map((q, qi)=>{
+    const opts = el('div',{class:'opts'}), exp = el('div',{});
+    const draw = ()=>{
+      opts.innerHTML = ''; exp.innerHTML = '';
+      const ch = st.ans[qi];
+      arr(q.options).forEach((o, oi)=>opts.append(el('button',{class:'opt' + (ch == null ? '' : oi === q.answer_index ? ' right' : oi === ch ? ' wrong' : ''), disabled:ch != null, onclick:()=>{
+        st.ans[qi] = oi; save(); draw();
+        session.log.push({type:'mcq', skill, ok:oi === q.answer_index, note:oi === q.answer_index ? '' : `missed ${skill} question: ${trunc(q.q_en, 80)}`}); saveSession();
+      }}, String.fromCharCode(65 + oi) + '. ' + o)));
+      if(ch != null) exp.append(el('div',{class:'note'}, (ch === q.answer_index ? '✅ ' : '💡 Đáp án ' + String.fromCharCode(65 + q.answer_index) + '. ') + (q.explain_vi || '')));
+    };
+    draw();
+    return el('div',{class:'q'}, el('div',{class:'line'}, el('b',{}, (qi + 1) + '. ' + (q.q_en || '')), spk(q.q_en || '')), q.q_vi ? el('div',{class:'vi'}, q.q_vi) : null, opts, exp);
+  });
+}
+
+/* ---------- finish: AI evaluation of the lesson ---------- */
+function sessionAverages(){
+  const sum = {}, cnt = {};
+  const add = (k, v)=>{ if(typeof v === 'number'){ sum[k] = (sum[k] || 0) + v; cnt[k] = (cnt[k] || 0) + 1; } };
+  session.log.forEach(l=>{
+    if(l.type === 'eval') Object.entries(l.scores || {}).forEach(([k, v])=>add(k, v * 10));
+    if(l.type === 'mcq') add(l.skill, l.ok ? 100 : 0);
+    if(l.type === 'eval' && l.act === 'writing'){ const s = l.scores || {}; const v = ['grammar','vocabulary','clarity'].map(k=>s[k]).filter(x=>typeof x === 'number'); if(v.length) add('writing', v.reduce((a, b)=>a + b, 0) / v.length * 10); }
+    if(l.type === 'eval' && l.act !== 'writing'){ const s = l.scores || {}; const v = ['pronunciation','grammar','vocabulary','fluency'].map(k=>s[k]).filter(x=>typeof x === 'number'); if(v.length) add('speaking', v.reduce((a, b)=>a + b, 0) / v.length * 10); }
+  });
+  const out = {}; Object.keys(sum).forEach(k=>out[k] = Math.round(sum[k] / cnt[k])); return out;
+}
+async function finishLesson(){
+  showLoading('Mây đang đánh giá buổi học…', 'Chấm kỹ năng và điều chỉnh lộ trình');
+  const s = session, avg = sessionAverages();
+  const log = s.log.filter(l=>l.note || l.said).slice(-50).map(l=>`${String(l.act || l.skill || '').toUpperCase()}: ${l.note || ''}${l.said ? ' | said: "' + trunc(l.said, 160) + '"' : ''}`).join('\n');
+  const flat = flatLessons(), next = flat.slice(s.pos + 1, s.pos + 4).map(x=>x.l);
+  let r = null;
+  try{
+    r = await claudeJSON({system:baseSystem(), maxTokens:2200, messages:[{role:'user', content:`Lesson ${s.pos + 1} "${s.plan.title_vi}" just ended.
+Average scores this lesson (0-100): ${JSON.stringify(avg)}
+Observations:
+${log || '(few)'}
+Next lessons on his roadmap: ${JSON.stringify(next)}
+1) Update his overall skill estimates (0-100; blend previous skills ${JSON.stringify(profile.skills)} with this lesson, don't swing wildly).
+2) Adjust the next lessons if needed so they target his weak points (same count, same JSON shape).
+Return JSON:
+{"level":"CEFR estimate, e.g. B1+","skills":{"speaking":0,"listening":0,"reading":0,"writing":0,"pronunciation":0,"fluency":0,"grammar":0,"vocabulary":0},
+"summary_en":"2 sentences","strengths":["..."],"weaknesses":["..."],"recurring_errors":["pattern + example"],"pronunciation_issues":["..."],
+"next_focus_en":"...","next_focus_vi":"1 câu: bài tới mình tập trung vào ...",
+"evaluation_vi":"Đánh giá buổi học 3-4 câu: làm tốt gì, còn yếu gì, cụ thể",
+"top_fixes":[{"wrong":"lỗi bạn hay mắc","right":"cách đúng","structure_vi":"cấu trúc"}],
+"next_lessons":[{"title_vi":"...","theme_en":"...","focus_en":"..."}]}
+Max 5 items per list, max 3 top_fixes.`}]});
+  }catch(e){ toast('Chưa đánh giá được: ' + e.message, 'err'); }
+  if(r){
+    if(r.level) profile.level = r.level;
+    if(r.skills && typeof r.skills === 'object') profile.skills = r.skills;
+    ['summary_en','next_focus_en','next_focus_vi'].forEach(k=>{ if(r[k]) profile[k] = r[k]; });
+    ['strengths','weaknesses','recurring_errors','pronunciation_issues'].forEach(k=>{ if(Array.isArray(r[k])) profile[k] = r[k].slice(0, 5); });
+    profile.last_message_vi = r.evaluation_vi || '';
+    arr(r.next_lessons).slice(0, next.length).forEach((nl, k)=>{ const t = flat[s.pos + 1 + k]; if(t && nl && nl.title_vi) profile.roadmap.phases[t.pi].lessons[t.li] = nl; });
+  }
+  profile.phrases = [...new Set(profile.phrases)].slice(-150);
+  profile.sessionsCount++;
+  if(profile.roadmapPos === s.pos) profile.roadmapPos++;
+  const t = todayStr(), y = todayStr(new Date(Date.now() - 864e5));
+  if(profile.streak.last !== t){ profile.streak.count = profile.streak.last === y ? profile.streak.count + 1 : 1; profile.streak.last = t; }
+  s.completed = true; s.result = {avg, r};
+  saveProfile(); saveSession(); hideLoading(); go('done'); confetti();
+}
+function viewDone(m){
+  if(!session || !session.result){ go('home'); return; }
+  const {avg, r} = session.result;
+  m.append(el('div',{class:'card sun center'}, mascot('wow'), el('h1',{}, '🎉 Xong bài ' + (session.pos + 1) + ': ' + session.plan.title_vi),
+    r && r.level ? el('span',{class:'tag sky'}, 'Trình độ ước tính: ' + r.level) : null));
+  const keys = Object.keys(DIM).filter(k=>typeof avg[k] === 'number');
+  m.append(el('div',{class:'card'}, el('h2',{}, '📊 Điểm buổi học này'), keys.length ? keys.map(k=>barRow(DIM[k], avg[k])) : el('p',{class:'muted'}, 'Chưa có bài nói nào được chấm.'),
+    r && r.evaluation_vi ? el('div',{class:'note', style:{marginTop:'10px'}}, '🗨️ ' + r.evaluation_vi) : null));
+  if(r && arr(r.top_fixes).length) m.append(el('div',{class:'card'}, el('h2',{}, '🔧 Lỗi cần sửa ngay'), arr(r.top_fixes).map(x=>el('div',{class:'fix'}, el('span',{class:'w bad'}, x.wrong), ' → ', el('span',{class:'w good'}, x.right), spk(x.right || ''), stLine(x.structure_vi)))));
+  m.append(el('div',{class:'row', style:{justifyContent:'center'}}, el('button',{class:'btn primary big', onclick:()=>{ session = null; saveSession(); go('home'); }}, '🗺️ Về lộ trình')));
+}
+
+/* ---------- settings: API key + tốc độ giọng đọc ---------- */
+function openSettings(){
+  const key = el('input',{type:'password', value:settings.apiKey, placeholder:'Dán Claude API key (sk-ant-…)'});
+  const rate = el('input',{type:'range', min:0.5, max:1.4, step:0.05, value:settings.rate});
+  const lbl = el('b',{}, settings.rate + 'x');
+  rate.oninput = ()=>{ settings.rate = +rate.value; lbl.textContent = rate.value + 'x'; saveSettings(); };
+  const body = el('div',{},
+    el('h3',{style:{marginTop:0}}, '🔑 Claude API key'),
+    el('div',{class:'row', style:{flexWrap:'nowrap'}}, key, el('button',{class:'btn sm', onclick:()=>{ key.type = key.type === 'password' ? 'text' : 'password'; }}, '👁')),
+    el('p',{class:'small muted'}, 'Model: Claude Haiku 5.5 · key chỉ lưu trong trình duyệt này.'),
+    el('h3',{}, '🔊 Tốc độ giọng đọc: ', lbl),
+    el('div',{class:'row', style:{flexWrap:'nowrap'}}, el('span',{class:'small', style:{whiteSpace:'nowrap'}}, '🐢 Chậm'), rate, el('span',{class:'small', style:{whiteSpace:'nowrap'}}, '🐇 Nhanh')),
+    el('button',{class:'btn sm', style:{marginTop:'6px'}, onclick:()=>speak("Hi Dat! Could you tell me a little bit about your job?")}, '▶ Nghe thử'),
+    el('div',{class:'row', style:{marginTop:'16px', justifyContent:'space-between'}},
+      el('button',{class:'btn primary', onclick:async e=>{
+        settings.apiKey = key.value.trim(); saveSettings();
+        e.target.disabled = true; e.target.textContent = '⏳ Đang kiểm tra…';
+        try{ await claude({system:'Reply: OK', messages:[{role:'user', content:'ping'}], maxTokens:5}); toast('✅ Đã lưu, kết nối OK', 'ok'); close(); render(); }
+        catch(err){ toast(err.message, 'err'); }
+        finally{ e.target.disabled = false; e.target.textContent = '💾 Lưu'; }
+      }}, '💾 Lưu'),
+      el('button',{class:'btn sm', onclick:()=>{ if(confirm('Xóa lộ trình, điểm kỹ năng và học lại từ đầu? (Giữ API key)')){ profile = Object.assign({}, DEFAULT_PROFILE, {streak:{count:0, last:null}}); session = null; saveProfile(); saveSession(); close(); go('home'); } }}, '♻️ Học lại từ đầu')));
+  const close = openModal('⚙️ Cài đặt', body);
+}
+
+/* ---------- select text → AI giải thích ---------- */
+async function explain(text){
+  if(!settings.apiKey) return openSettings();
+  const body = el('div',{}, thinking('Mây đang giải thích…'));
+  openModal('🔍 ' + trunc(text, 36), body);
+  try{
+    const r = await claudeJSON({system:baseSystem(), maxTokens:900, messages:[{role:'user', content:`Explain briefly for the learner: "${text}".
+JSON: {"ipa":"IPA if a word/short phrase, else empty","meaning_vi":"nghĩa theo ngữ cảnh","structure_vi":"cấu trúc câu/cụm, 1 dòng","explain_vi":"cách dùng, 1-2 câu ngắn","examples":[{"en":"...","vi":"..."}]} (2 examples)`}]});
+    body.innerHTML = '';
+    body.append(el('div',{class:'line'}, el('span',{class:'en big'}, text), spk(text)), r.ipa ? el('div',{class:'muted'}, '/' + String(r.ipa).replace(/^\/|\/$/g,'') + '/') : null,
+      el('p',{style:{fontWeight:700, color:'var(--vi)', fontSize:'1.08rem'}}, r.meaning_vi || ''), stLine(r.structure_vi), paras(r.explain_vi), arr(r.examples).map(x=>el('div',{class:'ex'}, enLine(x.en, x.vi))));
+  }catch(e){ body.innerHTML = ''; body.append(errorBox(e)); }
+}
+const selpop = $('#selpop'); let selText = '';
+function onSel(){
+  setTimeout(()=>{
+    const s = window.getSelection(), t = s ? s.toString().trim() : '', ae = document.activeElement;
+    if(!t || t.length > 160 || !/[a-zA-Z]/.test(t) || (ae && /TEXTAREA|INPUT/.test(ae.tagName))){ selpop.style.display = 'none'; return; }
+    selText = t; const rc = s.getRangeAt(0).getBoundingClientRect();
+    selpop.style.left = Math.max(8, rc.left + scrollX) + 'px'; selpop.style.top = (rc.bottom + scrollY + 8) + 'px'; selpop.style.display = 'inline-flex';
+  }, 10);
+}
+document.addEventListener('mouseup', e=>{ if(e.target !== selpop) onSel(); });
+document.addEventListener('touchend', e=>{ if(e.target !== selpop) setTimeout(onSel, 250); });
+selpop.addEventListener('mousedown', e=>e.preventDefault());
+selpop.addEventListener('click', ()=>{ selpop.style.display = 'none'; explain(selText); });
+
+/* ---------- boot ---------- */
+$('#logo').innerHTML = mascotSVG('happy');
+$('#setBtn').onclick = openSettings;
+window.addEventListener('beforeunload', ()=>MicHub.stopAll());
+loadVoices();
+render();
+</script>
+</body>
+</html>
